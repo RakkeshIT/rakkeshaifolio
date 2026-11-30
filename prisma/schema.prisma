@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  role      String   @default("User")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Course {
+  id                 String   @id @default(uuid())
+  title              String
+  category           String?
+  level              String   @default("Beginner")
+  price              Float?
+  discountPrice      Float?   @map("discount_price")
+  duration           String?
+  language           String?
+  shortDescription   String?  @map("short_description")
+  description        String?
+  learnings          String?
+  requirements       String?
+  syllabusLink       String?  @map("syllabus_link")
+  previewVideoLink   String?  @map("preview_video_link")
+  resourceLink       String?  @map("resource_link")
+  thumbnailUrl       String?  @map("thumbnail_url")
+  instructorImageUrl String?  @map("instructor_image_url")
+  instructorName     String?  @map("instructor_name")
+  instructorRole     String?  @map("instructor_role")
+  instructorBio      String?  @map("instructor_bio")
+  instructorLinkedIn String?  @map("instructor_linkedin")
+  instructorPortfolio String? @map("instructor_portfolio")
+  status             String   @default("Draft")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@map("courses")
+}
+
+model Webinar {
+  id               String   @id @default(uuid())
+  slug             String?
+  title            String
+  shortDescription String?  @map("short_description")
+  description      String?
+  date             String?
+  startTime        String?  @map("start_time")
+  endTime          String?  @map("end_time")
+  duration         String?
+  locationType     String?  @map("location_type")
+  location         String?
+  venue            String?
+  status           String   @default("Upcoming")
+  agendaLink       String?  @map("agenda_link")
+  registrationLink String?  @map("registration_link")
+  speakerName      String?  @map("speaker_name")
+  speakerRole      String?  @map("speaker_role")
+  speakerLinkedIn  String?  @map("speaker_linkedin")
+  speakerPortfolio String?  @map("speaker_portfolio")
+  coverImage       String?  @map("cover_image")
+  poster           String?
+  fees             String?
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  registrations    WebinarRegistration[]
+
+  @@index([slug])
+  @@map("webinars")
+}
+
+model WebinarRegistration {
+  id               String   @id @default(uuid())
+  webinarId        String   @map("webinar_id")
+  webinarTitle     String   @map("webinar_title")
+  webinarSlug      String   @map("webinar_slug")
+  fullName         String   @map("full_name")
+  email            String
+  phone            String
+  collegeOrCompany String?  @map("college_or_company")
+  roleOrYear       String?  @map("role_or_year")
+  city             String?
+  questions        String?
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  webinar          Webinar  @relation(fields: [webinarId], references: [id], onDelete: Cascade)
+
+  @@unique([webinarSlug, email])
+  @@index([webinarTitle])
+  @@index([webinarSlug])
+  @@index([createdAt])
+  @@map("webinar_registrations")
+}

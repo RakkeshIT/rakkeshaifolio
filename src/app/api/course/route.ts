@@ -1,199 +1,131 @@
-import cloudinary from "@/app/lib/cloudinaryClient";
-import { supabaseAdmin } from "@/app/lib/supabaseRoleClient";
 import { NextRequest, NextResponse } from "next/server";
-
-/* ----------------------------- TYPES ----------------------------- */
+import { uploadFileToCloudinary } from "@/app/lib/cloudinaryClient";
+import { prisma } from "@/app/lib/prisma";
 
 type CourseLevel = "Beginner" | "Intermediate" | "Advanced";
-type CourseStatus = "Draft" | "Published";
-
-interface CreateCoursePayload {
-  title: string;
-  category?: string;
-  level: CourseLevel;
-  price?: number;
-  discountPrice?: number;
-  duration?: string;
-  language?: string;
-  shortDescription?: string;
-  description?: string;
-  learnings?: string;
-  requirements?: string;
-  syllabusLink?: string;
-  previewVideoLink?: string;
-  resourceLink?: string;
-  instructorName?: string;
-  instructorRole?: string;
-  instructorBio?: string;
-  instructorLinkedIn?: string;
-  instructorPortfolio?: string;
-  status: CourseStatus;
-}
-
-/* ----------------------------- API ----------------------------- */
+type CourseStatus = "Draft" | "Published" | "Completed" | "Upcoming" | "Ongoing";
 
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
 
-    /* ---------- Extract Files ---------- */
-
     const thumbnail = formData.get("thumbnail") as File | null;
     const instructorImage = formData.get("instructorImage") as File | null;
 
-    /* ---------- Extract Fields ---------- */
+    const title = String(formData.get("title") || "").trim();
+    const category = String(formData.get("category") || "").trim() || null;
+    const level = (String(formData.get("level") || "Beginner") as CourseLevel);
+    const priceRaw = formData.get("price");
+    const discountPriceRaw = formData.get("discountPrice");
+    const price =
+      priceRaw !== null && String(priceRaw).trim() !== ""
+        ? Number(priceRaw)
+        : null;
+    const discountPrice =
+      discountPriceRaw !== null && String(discountPriceRaw).trim() !== ""
+        ? Number(discountPriceRaw)
+        : null;
 
-    const payload: CreateCoursePayload = {
-      title: String(formData.get("title") || ""),
-      category: String(formData.get("category") || ""),
-      level: (formData.get("level") as CourseLevel) || "Beginner",
-      price: formData.get("price")
-        ? Number(formData.get("price"))
-        : undefined,
-      discountPrice: formData.get("discountPrice")
-        ? Number(formData.get("discountPrice"))
-        : undefined,
-      duration: String(formData.get("duration") || ""),
-      language: String(formData.get("language") || ""),
-      shortDescription: String(formData.get("shortDescription") || ""),
-      description: String(formData.get("description") || ""),
-      learnings: String(formData.get("learnings") || ""),
-      requirements: String(formData.get("requirements") || ""),
-      syllabusLink: String(formData.get("syllabusLink") || ""),
-      previewVideoLink: String(formData.get("previewVideoLink") || ""),
-      resourceLink: String(formData.get("resourceLink") || ""),
-      instructorName: String(formData.get("instructorName") || ""),
-      instructorRole: String(formData.get("instructorRole") || ""),
-      instructorBio: String(formData.get("instructorBio") || ""),
-      instructorLinkedIn: String(formData.get("instructorLinkedIn") || ""),
-      instructorPortfolio: String(formData.get("instructorPortfolio") || ""),
-      status: (formData.get("status") as CourseStatus) || "Draft",
-    };
-
-    /* ---------- Validation ---------- */
-
-    if (!payload.title.trim()) {
+    if (!title) {
       return NextResponse.json(
         { message: "Course title is required" },
         { status: 400 }
       );
     }
 
-    if (payload.price && payload.discountPrice) {
-      if (payload.discountPrice > payload.price) {
-        return NextResponse.json(
-          { message: "Discount price cannot be greater than price" },
-          { status: 400 }
-        );
-      }
+    if (
+      price !== null &&
+      discountPrice !== null &&
+      !Number.isNaN(price) &&
+      !Number.isNaN(discountPrice) &&
+      discountPrice > price
+    ) {
+      return NextResponse.json(
+        { message: "Discount price cannot be greater than price" },
+        { status: 400 }
+      );
     }
 
-    /* ---------- Upload Images ---------- */
+    let thumbnailUrl: string | null = null;
+    let instructorImageUrl: string | null = null;
 
-    let thumbnailUrl = "";
-    let instructorImageUrl = "";
-
-    if (thumbnail) {
-      const bytes = await thumbnail.arrayBuffer();
-      const buffer = Buffer.from(bytes);
-
-      const uploadRes = await cloudinary.uploader.upload(
-        `data:${thumbnail.type};base64,${buffer.toString("base64")}`,
-        { folder: "courses/thumbnails" }
+    if (thumbnail && thumbnail.size > 0) {
+      const uploadRes = await uploadFileToCloudinary(
+        thumbnail,
+        "courses/thumbnails"
       );
-
       thumbnailUrl = uploadRes.secure_url;
     }
 
-    if (instructorImage) {
-      const bytes = await instructorImage.arrayBuffer();
-      const buffer = Buffer.from(bytes);
-
-      const uploadRes = await cloudinary.uploader.upload(
-        `data:${instructorImage.type};base64,${buffer.toString("base64")}`,
-        { folder: "courses/instructors" }
+    if (instructorImage && instructorImage.size > 0) {
+      const uploadRes = await uploadFileToCloudinary(
+        instructorImage,
+        "courses/instructors"
       );
-
       instructorImageUrl = uploadRes.secure_url;
     }
 
-    /* ---------- Insert Into Supabase ---------- */
-
-    const { error } = await supabaseAdmin.from("courses").insert({
-      title: payload.title,
-      category: payload.category,
-      level: payload.level,
-      price: payload.price,
-      discount_price: payload.discountPrice,
-      duration: payload.duration,
-      language: payload.language,
-      short_description: payload.shortDescription,
-      description: payload.description,
-      learnings: payload.learnings,
-      requirements: payload.requirements,
-      syllabus_link: payload.syllabusLink,
-      preview_video_link: payload.previewVideoLink,
-      resource_link: payload.resourceLink,
-      thumbnail_url: thumbnailUrl,
-      instructor_image_url: instructorImageUrl,
-      instructor_name: payload.instructorName,
-      instructor_role: payload.instructorRole,
-      instructor_bio: payload.instructorBio,
-      instructor_linkedin: payload.instructorLinkedIn,
-      instructor_portfolio: payload.instructorPortfolio,
-      status: payload.status,
+    const course = await prisma.course.create({
+      data: {
+        title,
+        category,
+        level,
+        price: price !== null && !Number.isNaN(price) ? price : null,
+        discountPrice:
+          discountPrice !== null && !Number.isNaN(discountPrice)
+            ? discountPrice
+            : null,
+        duration: String(formData.get("duration") || "").trim() || null,
+        language: String(formData.get("language") || "").trim() || null,
+        shortDescription:
+          String(formData.get("shortDescription") || "").trim() || null,
+        description: String(formData.get("description") || "").trim() || null,
+        learnings: String(formData.get("learnings") || "").trim() || null,
+        requirements: String(formData.get("requirements") || "").trim() || null,
+        syllabusLink: String(formData.get("syllabusLink") || "").trim() || null,
+        previewVideoLink:
+          String(formData.get("previewVideoLink") || "").trim() || null,
+        resourceLink: String(formData.get("resourceLink") || "").trim() || null,
+        thumbnailUrl,
+        instructorImageUrl,
+        instructorName:
+          String(formData.get("instructorName") || "").trim() || null,
+        instructorRole:
+          String(formData.get("instructorRole") || "").trim() || null,
+        instructorBio:
+          String(formData.get("instructorBio") || "").trim() || null,
+        instructorLinkedIn:
+          String(formData.get("instructorLinkedIn") || "").trim() || null,
+        instructorPortfolio:
+          String(formData.get("instructorPortfolio") || "").trim() || null,
+        status: (String(formData.get("status") || "Draft") as CourseStatus),
+      },
     });
 
-    if (error) {
-      return NextResponse.json(
-        { message: error.message },
-        { status: 500 }
-      );
-    }
-
     return NextResponse.json(
-      { message: "Course created successfully" },
+      { message: "Course created successfully", data: course },
       { status: 201 }
-    );
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.log(error.message)
-      return NextResponse.json(
-        { message: error.message },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json(
-      { message: "Something went wrong" },
-      { status: 500 }
-    );
-  }
-}
-
-// GET:  /api/course
-export async function GET() {
-  try {
-    const { data, error } = await supabaseAdmin
-      .from("courses")
-      .select("*")
-
-    if (error) {
-      console.log(error.message)
-      return NextResponse.json({ message: error.message }, { status: 500 });
-    }
-
-    if(!data){
-      return NextResponse.json({ message: "Data en Emty" }, { status: 500 });
-    }
-    return NextResponse.json(
-      { message: "Courses Fetched", data },
-      { status: 200 },
     );
   } catch (error: unknown) {
     const message =
       error instanceof Error ? error.message : "Something went wrong";
+    return NextResponse.json({ message }, { status: 500 });
+  }
+}
 
+export async function GET() {
+  try {
+    const data = await prisma.course.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+
+    return NextResponse.json(
+      { message: "Courses Fetched", data },
+      { status: 200 }
+    );
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : "Something went wrong";
     return NextResponse.json({ message }, { status: 500 });
   }
 }

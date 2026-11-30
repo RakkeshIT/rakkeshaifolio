@@ -5,6 +5,10 @@ import { useParams } from "next/navigation";
 import Image, { StaticImageData } from "next/image";
 import Link from "next/link";
 import { Details } from "@/app/components/pages/Webinars/Data/Details";
+import {
+  getWebinarRegistrationTarget,
+  getWebinarSlug,
+} from "@/app/lib/webinarSlug";
 
 interface Webinar {
   id: string;
@@ -30,14 +34,19 @@ interface Webinar {
   created_at: string;
   updated_at: string;
   fees?: string;
+  webinar_cost?: string;
 }
 
 export default function WebinarDetailsPage() {
   const { id } = useParams();
 
   const webinar: Webinar | undefined = (Details as Webinar[]).find(
-    (w) => w.id == id
+    (w) => w.id == id || (typeof id === "string" && getWebinarSlug(w) === id)
   );
+
+  const registrationTarget = webinar
+    ? getWebinarRegistrationTarget(webinar)
+    : null;
 
   const displayValue = (value: string | null | undefined) => {
     return value && value !== "" ? value : "Not Available";
@@ -104,7 +113,11 @@ export default function WebinarDetailsPage() {
                 className="inline-block px-3 sm:px-4 py-1.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-widest break-words"
                 style={{ background: "linear-gradient(90deg, #f97316, #ec4899)", color: "#fff" }}
               >
-                You Can Pay for This Webinar Only - {displayValue(webinar?.fees)}
+                {webinar?.fees
+                  ? `You Can Pay for This Webinar Only - ${webinar.fees}`
+                  : webinar?.webinar_cost
+                    ? `Webinar Fee - ${webinar.webinar_cost}`
+                    : "Webinar Fee - Not Available"}
               </span>
             </div>
 
@@ -134,15 +147,26 @@ export default function WebinarDetailsPage() {
             </div>
 
             {/* CTA */}
-            {webinar.registration_link && (
-              <a
-                href={webinar.registration_link}
-                target="_blank"
-                className="mt-6 sm:mt-8 block sm:inline-block text-center px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold text-white text-base sm:text-lg shadow-2xl transition-transform hover:scale-105"
-                style={{ background: "linear-gradient(90deg, #f97316, #ec4899)", boxShadow: "0 8px 32px rgba(249,115,22,0.4)" }}
-              >
-                Register Now →
-              </a>
+            {registrationTarget && (
+              registrationTarget.isExternal ? (
+                <a
+                  href={registrationTarget.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 sm:mt-8 block sm:inline-block text-center px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold text-white text-base sm:text-lg shadow-2xl transition-transform hover:scale-105"
+                  style={{ background: "linear-gradient(90deg, #f97316, #ec4899)", boxShadow: "0 8px 32px rgba(249,115,22,0.4)" }}
+                >
+                  Register Now →
+                </a>
+              ) : (
+                <Link
+                  href={registrationTarget.href}
+                  className="mt-6 sm:mt-8 block sm:inline-block text-center px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold text-white text-base sm:text-lg shadow-2xl transition-transform hover:scale-105"
+                  style={{ background: "linear-gradient(90deg, #f97316, #ec4899)", boxShadow: "0 8px 32px rgba(249,115,22,0.4)" }}
+                >
+                  Register Now →
+                </Link>
+              )
             )}
           </div>
 
@@ -219,7 +243,14 @@ export default function WebinarDetailsPage() {
             <DetailCard icon="📍" label="Location" value={webinar.location} accent="#f59e0b" />
             <DetailCard icon="🏛️" label="Venue" value={webinar.venue} accent="#06b6d4" />
             <DetailCard icon="📋" label="Agenda" value={webinar.agenda_link} accent="#84cc16" isLink />
-            <DetailCard icon="✍️" label="Register" value={webinar.registration_link} accent="#f97316" isLink />
+            <DetailCard
+              icon="✍️"
+              label="Register"
+              value={registrationTarget?.href ?? webinar.registration_link}
+              accent="#f97316"
+              isLink
+              isInternalLink={registrationTarget ? !registrationTarget.isExternal : false}
+            />
           </div>
         </section>
 
@@ -370,12 +401,14 @@ function DetailCard({
   value,
   accent,
   isLink,
+  isInternalLink,
 }: {
   icon: string;
   label: string;
   value: string;
   accent: string;
   isLink?: boolean;
+  isInternalLink?: boolean;
 }) {
   const display = value && value !== "" ? value : "Not Available";
   const isEmpty = !value || value === "";
@@ -397,14 +430,25 @@ function DetailCard({
       </div>
 
       {isLink && !isEmpty ? (
-        <a
-          href={value}
-          target="_blank"
-          className="text-sm font-semibold break-all underline"
-          style={{ color: accent }}
-        >
-          Open Link ↗
-        </a>
+        isInternalLink ? (
+          <Link
+            href={value}
+            className="text-sm font-semibold break-all underline"
+            style={{ color: accent }}
+          >
+            Register Now →
+          </Link>
+        ) : (
+          <a
+            href={value}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-semibold break-all underline"
+            style={{ color: accent }}
+          >
+            Open Link ↗
+          </a>
+        )
       ) : (
         <p className="font-semibold text-gray-800 text-sm break-words">{display}</p>
       )}

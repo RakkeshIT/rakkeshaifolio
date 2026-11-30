@@ -1,9 +1,5 @@
-import React from 'react'
+import RegistrationsConsole from "@/app/(admin)/components/RegistrationsConsole";
 
-const AdminPane = () => {
-  return (
-    <div>AdminPane</div>
-  )
+export default function DashboardPage() {
+  return <RegistrationsConsole />;
 }
-
-export default AdminPane

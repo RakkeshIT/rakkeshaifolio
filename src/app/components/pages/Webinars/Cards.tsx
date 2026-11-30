@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import axios from "axios";
 import { Details } from './Data/Details'
+import { getWebinarRegistrationTarget } from "@/app/lib/webinarSlug";
 interface Webinar {
   id: string;
   title: string;
@@ -68,7 +69,9 @@ export default function WebinarCards() {
         
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {filteredTabs.length > 0 ? (
-              filteredTabs.map((webinar) => (
+              filteredTabs.map((webinar) => {
+                const regTarget = getWebinarRegistrationTarget(webinar);
+                return (
                 <div
                   key={webinar.id}
                   className="group bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden hover:border-orange-500 transition-all duration-300"
@@ -98,7 +101,7 @@ export default function WebinarCards() {
                     <div>
                       <p
                         className={`text-sm mb-4 ${
-                          webinar.status === "completed"
+                          webinar.status.toLowerCase() === "completed"
                             ? "text-green-400"
                             : "text-blue-400"
                         }`}
@@ -107,16 +110,27 @@ export default function WebinarCards() {
                         {webinar.status}
                       </p>
 
-                      <Link
-                        href={`/webinar/${webinar.id}`}
-                        className="block text-center py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white transition"
-                      >
-                        View Details
-                      </Link>
+                      <div className="flex gap-2">
+                        <Link
+                          href={`/webinar/${webinar.id}`}
+                          className="flex-1 text-center py-2 px-3 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium transition"
+                        >
+                          View Details
+                        </Link>
+                        {regTarget && !regTarget.isExternal && (
+                          <Link
+                            href={regTarget.href}
+                            className="flex-1 text-center py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-medium transition"
+                          >
+                            Register
+                          </Link>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
-              ))
+                );
+              })
             ) : (
               <div className="col-span-full text-center text-gray-400 text-lg">
                 No webinars found.

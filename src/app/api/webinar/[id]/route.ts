@@ -1,28 +1,33 @@
-import { supabaseAdmin } from "@/app/lib/supabaseRoleClient";
-import {NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/app/lib/prisma";
 
-// GET:  /api/webinars
-export async function GET(req: NextRequest,context: { params: Promise<{ id: string }> }) {
+export async function GET(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
   try {
     const { id } = await context.params;
-    console.log("Id: ", id)
-    const { data, error } = await supabaseAdmin
-      .from("webinars")
-      .select("*")
-      .eq("id", id)
-      .maybeSingle();
-    if (error) {
-      console.log(error.message);
-      return NextResponse.json({ message: error.message }, { status: 500 });
+
+    const data = await prisma.webinar.findFirst({
+      where: {
+        OR: [{ id }, { slug: id }],
+      },
+    });
+
+    if (!data) {
+      return NextResponse.json(
+        { message: "Webinar not found", data: null },
+        { status: 404 }
+      );
     }
+
     return NextResponse.json(
       { message: "Webinar Fetched", data },
-      { status: 200 },
+      { status: 200 }
     );
   } catch (error: unknown) {
     const message =
       error instanceof Error ? error.message : "Something went wrong";
-    console.log(message)
     return NextResponse.json({ message }, { status: 500 });
   }
 }

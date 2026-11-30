@@ -14,6 +14,9 @@ import JobSearchingStartPoster from "../../../assets/webinars/Job-search-st-post
 import Aug2026 from "../../../assets/webinars/02-aug.png"
 import Aug2026Poster from "../../../assets/webinars/01-aug-poster.png"
 
+// IT Job Webinar_ Get Hired in 2027
+import Webinar_2027_IT_Jobs from "../../../assets/webinars/IT Job Webinar_ Get_Hired_in_2027.png"
+
 export const Details = [
   {
     id: "8b4ed9fb-4569-44e9-b9ee-629a6f4c69a5",
@@ -246,7 +249,7 @@ export const Details = [
     location: "Google Meet",
     venue: "Google Meet",
 
-    status: "Upcoming",
+    status: "Completed",
 
     agenda_link: "https://docs.google.com/document/d/1FX2vnJZxu6XZIulQRYQRpZlt19EjFCfS/edit?usp=sharing&ouid=113524210708981357379&rtpof=true&sd=true",
     registration_link: "https://forms.gle/ooDrptnRvKpSrZv78",
@@ -263,5 +266,50 @@ export const Details = [
 
     created_at: "2026-07-26 08:27:23.351431+00",
     updated_at: "2026-07-26 08:27:23.351431+00"
-  }
+  },
+
+
+{
+  id: "c72a91e4-8b35-4f62-a913-6d2e8f5b7c41cc",
+  title: "Still Preparing for IT Jobs the Old Way? It's Time to Upgrade for 2027!",
+  short_description:
+    "The IT industry is evolving rapidly in the AI era. Are you preparing for IT jobs with outdated strategies? Join this free webinar to discover what skills to learn, how to prepare for the 2027 IT job market, and how to build a strong profile to get hired. Get access to a 2027 Skills Learning Roadmap and ready-to-use resume templates for freshers and experienced professionals.",
+
+  description:
+    "Still preparing for IT jobs using traditional methods? It's time to upgrade your skills and career preparation strategy for 2027!\n\nThe IT industry is changing rapidly with AI-powered technologies, new development workflows, and evolving hiring expectations. This webinar, organized by Vairaa Coders, is designed to help students, freshers, and experienced professionals understand how to prepare for IT opportunities in the AI era.\n\nIn this session, we will cover:\n\n🚀 1. Understanding the 2027 IT Job Market\nUnderstanding current IT industry trends\nHow AI is changing software development and IT jobs\nWhat companies expect from candidates\nHow hiring expectations are evolving\n\n💻 2. Skills to Learn in the AI Era\nUnderstanding modern software development skills\nLearning AI-powered development workflows\nChoosing the right technology stack\nBuilding strong programming fundamentals\nUnderstanding how to use AI tools effectively\n\n📚 3. 2027 Skills Learning Roadmap\nWhat to learn and in what order\nHow to create a structured learning plan\nHow to improve technical and problem-solving skills\nHow to become industry-ready\n\n📄 4. Resume Preparation and Career Branding\nHow to create an effective resume\nResume preparation for freshers\nResume preparation for experienced professionals\nHow to showcase projects and technical skills\nBuilding a professional LinkedIn profile\n\n🎯 5. IT Job Preparation Strategy\nHow to approach IT companies\nHow to prepare for technical interviews\nHow to showcase real-world projects\nHow to improve your job application strategy\nCommon mistakes candidates should avoid\n\n🎁 FREE WEBINAR KITS\n2027 Skills Plan / Learning Roadmap\nReady-to-Use Resume Template for Freshers\nReady-to-Use Resume Template for Experienced Professionals\n\nThis webinar is completely FREE. Learn, prepare, upgrade your skills, and get ready for the 2027 IT job market!",
+
+  date: "2026-12-06",
+  start_time: "11:00:00",
+  end_time: "12:00:00",
+  duration: "1 hr",
+  location_type: "Online",
+  location: "Google Meet",
+  venue: "Google Meet",
+  status: "Upcoming",
+  agenda_link: "",
+  registration_link: "",
+
+  speaker_name: "Rakkesh Kumar",
+  speaker_role: "Software Developer & Trainer",
+  speaker_linkedin: "https://www.linkedin.com/in/rakkeshit/",
+  speaker_portfolio: "https://rakkeshaifolio.vercel.app/",
+
+  cover_image: Webinar_2027_IT_Jobs,
+  poster: Webinar_2027_IT_Jobs,
+
+  webinar_cost: "Free",
+  currency: "INR",
+  free_kits: [
+    "2027 Skills Plan / Learning Roadmap",
+    "Resume Template (Fresher)",
+    "Resume Template (Experienced)"
+  ],
+
+  organizer: "Vairaa Coders",
+  tagline: "Success Starts with Self-Belief.",
+
+  created_at: "",
+  updated_at: ""
+},
+
 ];

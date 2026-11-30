@@ -1,56 +1,22 @@
-import { createClient } from "@/app/lib/supabase";
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  ADMIN_COOKIE_NAME,
+  verifyAdminSessionToken,
+} from "@/app/lib/adminAuth";
 
 export async function middleware(req: NextRequest) {
-  const res = NextResponse.next();
+  const token = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  const session = await verifyAdminSessionToken(token);
 
-   const supabase = createServerClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_ANO_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return req.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            res.cookies.set(name, value, options)
-          );
-        },
-      },
-    }
-  );
-
-  // 1️⃣ Get logged-in user
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.redirect(new URL("/auth/login", req.url));
+  if (!session) {
+    const loginUrl = new URL("/auth/login", req.url);
+    loginUrl.searchParams.set("next", req.nextUrl.pathname);
+    return NextResponse.redirect(loginUrl);
   }
 
-  // 2️⃣ Get role for THIS user only
-  const { data: profile, error } = await supabase
-    .from("users")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (error || !profile) {
-    return NextResponse.redirect(new URL("/", req.url));
-  }
-
-  // 3️⃣ Role protection
-  if (profile.role !== "Admin") {
-    return NextResponse.redirect(new URL("/", req.url));
-  }
-
-  // 4️⃣ Allow access
-  return res;
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  matcher: ["/dashboard/:path*", "/admin/:path*"],
 };
