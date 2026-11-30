@@ -62,7 +62,13 @@ function LoginFormInner() {
 
       await parseApiResponse(res, "Invalid email or password.");
 
-      router.push(nextPath.startsWith("/") ? nextPath : "/dashboard");
+      const safeTarget =
+        nextPath.startsWith("/") &&
+        !nextPath.startsWith("//") &&
+        !nextPath.startsWith("/\\")
+          ? nextPath
+          : "/dashboard";
+      router.push(safeTarget);
       router.refresh();
     } catch (err: unknown) {
       const message = extractErrorMessage(

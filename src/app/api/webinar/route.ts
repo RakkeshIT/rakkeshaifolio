@@ -2,8 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { uploadFileToCloudinary } from "@/app/lib/cloudinaryClient";
 import { prisma } from "@/app/lib/prisma";
 import { slugifyWebinarTitle } from "@/app/lib/webinarSlug";
+import { requireAdminSession } from "@/app/lib/requireAdmin";
 
 export async function POST(req: NextRequest) {
+  const session = await requireAdminSession();
+  if (!session) {
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const formData = await req.formData();
 

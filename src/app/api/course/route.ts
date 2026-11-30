@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { uploadFileToCloudinary } from "@/app/lib/cloudinaryClient";
 import { prisma } from "@/app/lib/prisma";
+import { requireAdminSession } from "@/app/lib/requireAdmin";
 
 type CourseLevel = "Beginner" | "Intermediate" | "Advanced";
 type CourseStatus = "Draft" | "Published" | "Completed" | "Upcoming" | "Ongoing";
 
 export async function POST(req: NextRequest) {
+  const session = await requireAdminSession();
+  if (!session) {
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const formData = await req.formData();
 
@@ -115,7 +121,9 @@ export async function POST(req: NextRequest) {
 
 export async function GET() {
   try {
+    const session = await requireAdminSession();
     const data = await prisma.course.findMany({
+      where: session ? undefined : { status: { not: "Draft" } },
       orderBy: { createdAt: "desc" },
     });
 

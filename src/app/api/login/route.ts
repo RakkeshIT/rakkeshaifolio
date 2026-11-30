@@ -1,38 +1,72 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   ADMIN_COOKIE_NAME,
-  ADMIN_EMAIL,
   createAdminSessionToken,
+  getConfiguredAdminEmail,
+  isAdminAuthConfigured,
   validateAdminCredentials,
 } from "@/app/lib/adminAuth";
+import { checkRateLimit } from "@/app/lib/rateLimit";
 
 export async function POST(req: NextRequest) {
   try {
+    const rate = await checkRateLimit(req, {
+      keyPrefix: "admin-login",
+      limit: 5,
+      windowMs: 15 * 60 * 1000,
+    });
+
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          message: `Too many login attempts. Try again in ${rate.retryAfterSeconds} seconds.`,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rate.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
+    if (!isAdminAuthConfigured()) {
+      return NextResponse.json(
+        { message: "Admin authentication is not configured." },
+        { status: 503 }
+      );
+    }
+
     const { email, password } = await req.json();
 
     if (!email || !password) {
       return NextResponse.json(
-        { message: "Email and Password Missing" },
+        { message: "Email and password are required." },
         { status: 400 }
       );
     }
 
-    if (!validateAdminCredentials(String(email), String(password))) {
+    const isValid = await validateAdminCredentials(
+      String(email),
+      String(password)
+    );
+    if (!isValid) {
       return NextResponse.json(
-        { message: "UnAuthorized! Invalid email or password." },
+        { message: "Unauthorized: Invalid email or password." },
         { status: 401 }
       );
     }
 
-    const token = await createAdminSessionToken(ADMIN_EMAIL);
+    const adminEmail = getConfiguredAdminEmail()!;
+    const token = await createAdminSessionToken(adminEmail);
     const isHttps =
       req.nextUrl.protocol === "https:" ||
       req.headers.get("x-forwarded-proto") === "https";
 
     const response = NextResponse.json(
       {
-        message: "Login SuccessFully",
-        data: { email: ADMIN_EMAIL },
+        message: "Signed in successfully.",
+        data: { email: adminEmail },
       },
       { status: 200 }
     );
@@ -46,12 +80,9 @@ export async function POST(req: NextRequest) {
     });
 
     return response;
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      {
-        message: "Login Un-SuccessFully",
-        error,
-      },
+      { message: "Authentication failed." },
       { status: 500 }
     );
   }

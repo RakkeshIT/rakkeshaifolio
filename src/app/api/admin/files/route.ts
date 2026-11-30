@@ -1,22 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import cloudinary, {
   CLOUDINARY_WEBINAR_FOLDER,
   uploadFileToCloudinary,
 } from "@/app/lib/cloudinaryClient";
-import {
-  ADMIN_COOKIE_NAME,
-  verifyAdminSessionToken,
-} from "@/app/lib/adminAuth";
-
-async function requireAdmin() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-  return verifyAdminSessionToken(token);
-}
+import { requireAdminSession } from "@/app/lib/requireAdmin";
 
 export async function GET() {
-  const session = await requireAdmin();
+  const session = await requireAdminSession();
   if (!session) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
@@ -61,7 +51,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const session = await requireAdmin();
+  const session = await requireAdminSession();
   if (!session) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }

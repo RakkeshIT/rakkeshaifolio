@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { getWebinarBySlug, getWebinarSlug } from "@/app/lib/webinarSlug";
 import { sendRegistrationConfirmationEmail } from "@/app/lib/webinarEmail";
+import { checkRateLimit } from "@/app/lib/rateLimit";
 
 function extractImageSrc(value: unknown): string | null {
   if (typeof value === "string") return value;
@@ -14,6 +15,26 @@ function extractImageSrc(value: unknown): string | null {
 
 export async function POST(req: NextRequest) {
   try {
+    const rate = await checkRateLimit(req, {
+      keyPrefix: "webinar-reg",
+      limit: 15,
+      windowMs: 10 * 60 * 1000,
+    });
+
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          message: `Too many requests. Please wait ${rate.retryAfterSeconds} seconds and try again.`,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rate.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
     const body = await req.json();
 
     const webinarSlugInput = String(body.webinarSlug ?? "").trim();

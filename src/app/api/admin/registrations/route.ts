@@ -1,20 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { prisma } from "@/app/lib/prisma";
-import {
-  ADMIN_COOKIE_NAME,
-  verifyAdminSessionToken,
-} from "@/app/lib/adminAuth";
+import { requireAdminSession } from "@/app/lib/requireAdmin";
 import { getAllWebinarTitles } from "@/app/lib/webinarSlug";
 
-async function requireAdmin() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-  return verifyAdminSessionToken(token);
-}
-
 export async function GET(req: NextRequest) {
-  const session = await requireAdmin();
+  const session = await requireAdminSession();
   if (!session) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
@@ -87,7 +77,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const session = await requireAdmin();
+  const session = await requireAdminSession();
   if (!session) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
