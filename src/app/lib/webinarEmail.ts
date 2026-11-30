@@ -180,7 +180,10 @@ function renderWebinarEmailHtml(input: EmailTemplateShellInput): string {
 
   const safeGroupLink = sanitizeHttpUrl(groupLink);
   const safeMeetLink = meetLink ? sanitizeHttpUrl(meetLink) : "";
-  const modeDisplay = [webinar.locationType || "Online", webinar.venue || webinar.location || "Google Meet"]
+  const modeDisplay = [
+    webinar.locationType || "Online",
+    webinar.venue || webinar.location || "Google Meet",
+  ]
     .filter(Boolean)
     .join(" · ");
 
@@ -200,75 +203,214 @@ function renderWebinarEmailHtml(input: EmailTemplateShellInput): string {
 
   const meetSectionHtml = safeMeetLink
     ? `
-      <div style="margin:22px 0;padding:18px 20px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;">
-        <p style="margin:0 0 6px 0;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#047857;">
-          Live Session Joining Link
-        </p>
-        <p style="margin:0 0 14px 0;font-size:14px;line-height:1.5;color:#065f46;">
-          Join the live webinar directly using the Google Meet button below:
-        </p>
-        <a href="${escapeHtml(safeMeetLink)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 22px;background:#059669;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">
-          Join Google Meet Session
-        </a>
-        <p style="margin:12px 0 0 0;font-size:12px;color:#047857;word-break:break-all;">
-          Direct link: <a href="${escapeHtml(safeMeetLink)}" style="color:#047857;text-decoration:underline;">${escapeHtml(safeMeetLink)}</a>
-        </p>
-      </div>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0;background-color:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;">
+        <tr>
+          <td class="card-pad" style="padding:18px 20px;">
+            <p style="margin:0 0 6px 0;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#047857;">
+              Live Session Joining Link
+            </p>
+            <p style="margin:0 0 14px 0;font-size:14px;line-height:1.5;color:#065f46;">
+              Join the live webinar directly using the Google Meet button below:
+            </p>
+            <a href="${escapeHtml(safeMeetLink)}" target="_blank" rel="noopener noreferrer" class="cta-btn" style="display:inline-block;padding:12px 22px;background-color:#059669;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;text-align:center;">
+              Join Google Meet Session
+            </a>
+            <p style="margin:12px 0 0 0;font-size:12px;line-height:1.5;color:#047857;word-break:break-word;overflow-wrap:anywhere;">
+              Direct link: <a href="${escapeHtml(safeMeetLink)}" target="_blank" rel="noopener noreferrer" style="color:#047857;text-decoration:underline;word-break:break-all;">${escapeHtml(safeMeetLink)}</a>
+            </p>
+          </td>
+        </tr>
+      </table>
     `
     : "";
 
   const groupSectionHtml = `
-    <div style="margin:22px 0;padding:18px 20px;background:#f4f4f5;border:1px solid #e4e4e7;border-radius:12px;">
-      <p style="margin:0 0 6px 0;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#18181b;">
-        Webinar Community Group
-      </p>
-      <p style="margin:0 0 14px 0;font-size:14px;line-height:1.5;color:#3f3f46;">
-        Join the official webinar group for session updates, resources, and quick announcements:
-      </p>
-      <a href="${escapeHtml(safeGroupLink)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 20px;background:#18181b;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">
-        Join Webinar Group
-      </a>
-      <p style="margin:10px 0 0 0;font-size:12px;color:#52525b;word-break:break-all;">
-        Group URL: <a href="${escapeHtml(safeGroupLink)}" style="color:#18181b;text-decoration:underline;">${escapeHtml(safeGroupLink)}</a>
-      </p>
-    </div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0;background-color:#f4f4f5;border:1px solid #e4e4e7;border-radius:12px;">
+      <tr>
+        <td class="card-pad" style="padding:18px 20px;">
+          <p style="margin:0 0 6px 0;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#18181b;">
+            Webinar Community Group
+          </p>
+          <p style="margin:0 0 14px 0;font-size:14px;line-height:1.5;color:#3f3f46;">
+            Join the official webinar group for session updates, resources, and quick announcements:
+          </p>
+          <a href="${escapeHtml(safeGroupLink)}" target="_blank" rel="noopener noreferrer" class="cta-btn" style="display:inline-block;padding:12px 22px;background-color:#18181b;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;text-align:center;">
+            Join Webinar Group
+          </a>
+          <p style="margin:12px 0 0 0;font-size:12px;line-height:1.5;color:#52525b;word-break:break-word;overflow-wrap:anywhere;">
+            Group URL: <a href="${escapeHtml(safeGroupLink)}" target="_blank" rel="noopener noreferrer" style="color:#18181b;text-decoration:underline;word-break:break-all;">${escapeHtml(safeGroupLink)}</a>
+          </p>
+        </td>
+      </tr>
+    </table>
   `;
+
+  const detailRows: Array<{ label: string; value: string; bold?: boolean }> = [
+    { label: "Session", value: webinar.title, bold: true },
+    { label: "Date", value: formatDateDisplay(webinar.date) },
+    { label: "Time", value: formatTimeRange(webinar) },
+    { label: "Duration", value: formatDuration(webinar.duration) },
+    { label: "Mode", value: modeDisplay },
+    {
+      label: "Speaker",
+      value: `${webinar.speakerName || "Rakkesh Kumar"}${webinar.speakerRole ? ` (${webinar.speakerRole})` : ""}`,
+    },
+  ];
+
+  const detailsRowsHtml = detailRows
+    .map((row, idx) => {
+      const borderBottom =
+        idx < detailRows.length - 1 ? "border-bottom:1px solid #f4f4f5;" : "";
+      return `
+        <tr>
+          <td class="detail-row" style="padding:0;${borderBottom}">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+              <tr>
+                <td class="detail-label" valign="top" style="width:130px;padding:10px 16px;font-size:13px;color:#71717a;font-weight:500;">
+                  ${escapeHtml(row.label)}
+                </td>
+                <td class="detail-value" valign="top" style="padding:10px 16px;font-size:14px;color:${row.bold ? "#09090b" : "#18181b"};font-weight:${row.bold ? "600" : "400"};line-height:1.45;word-break:break-word;">
+                  ${escapeHtml(row.value)}
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
 
   const socialButtonsHtml = socialItems
     .map(
-      (item) =>
-        `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:4px 6px 4px 0;padding:8px 14px;background:${item.bg};color:#ffffff;font-size:12px;font-weight:600;text-decoration:none;border-radius:6px;">${escapeHtml(item.label)}</a>`
+      (item) => `
+        <td class="social-cell" style="padding:4px;">
+          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="social-btn" style="display:block;padding:10px 12px;background-color:${item.bg};color:#ffffff;font-size:12px;font-weight:600;text-decoration:none;border-radius:8px;text-align:center;white-space:nowrap;">
+            ${escapeHtml(item.label)}
+          </a>
+        </td>
+      `
     )
     .join("");
+
+  const preheaderText = safeMeetLink
+    ? `Reminder & Google Meet link for ${webinar.title} (${formatDateDisplay(webinar.date)}).`
+    : `Registration confirmed for ${webinar.title}. Group link and details inside.`;
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
   <title>${escapeHtml(headline)}</title>
+  <style type="text/css">
+    body, table, td, a {
+      -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+    }
+    table, td {
+      mso-table-lspace: 0pt;
+      mso-table-rspace: 0pt;
+      border-collapse: collapse;
+    }
+    img {
+      -ms-interpolation-mode: bicubic;
+      border: 0;
+      outline: none;
+      text-decoration: none;
+    }
+    @media only screen and (max-width: 600px) {
+      .outer-pad {
+        padding: 12px 8px !important;
+      }
+      .email-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 12px !important;
+      }
+      .header-pad {
+        padding: 22px 18px 18px 18px !important;
+      }
+      .body-pad {
+        padding: 20px 18px !important;
+      }
+      .footer-pad {
+        padding: 14px 18px !important;
+      }
+      .card-pad {
+        padding: 16px !important;
+      }
+      .hero-title {
+        font-size: 19px !important;
+        line-height: 1.3 !important;
+      }
+      .cta-btn {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 13px 16px !important;
+        text-align: center !important;
+      }
+      .detail-label,
+      .detail-value {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .detail-label {
+        padding: 10px 14px 2px 14px !important;
+        font-size: 11px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.05em !important;
+      }
+      .detail-value {
+        padding: 0 14px 10px 14px !important;
+        font-size: 14px !important;
+      }
+      .social-table {
+        width: 100% !important;
+      }
+      .social-cell {
+        display: inline-block !important;
+        width: 50% !important;
+        box-sizing: border-box !important;
+        padding: 4px !important;
+      }
+    }
+  </style>
 </head>
 <body style="margin:0;padding:0;background-color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18181b;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f4f5;padding:28px 12px;">
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">
+    ${escapeHtml(preheaderText)}
+  </div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f4f5;">
     <tr>
-      <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border:1px solid #e4e4e7;border-radius:16px;overflow:hidden;">
+      <td align="center" class="outer-pad" style="padding:28px 12px;">
+        <!--[if mso]>
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" align="center">
+        <tr>
+        <td>
+        <![endif]-->
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="email-container" style="max-width:600px;width:100%;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:16px;overflow:hidden;">
           <tr>
-            <td style="padding:28px 28px 20px 28px;background:#09090b;color:#ffffff;">
-              <span style="display:inline-block;padding:5px 10px;border-radius:999px;background:${badgeColor};color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">
+            <td class="header-pad" style="padding:28px 28px 20px 28px;background-color:#09090b;color:#ffffff;">
+              <span style="display:inline-block;padding:5px 10px;border-radius:999px;background-color:${badgeColor};color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">
                 ${escapeHtml(badgeText)}
               </span>
-              <h1 style="margin:14px 0 6px 0;font-size:22px;line-height:1.3;font-weight:700;color:#ffffff;">
+              <h1 class="hero-title" style="margin:14px 0 6px 0;font-size:22px;line-height:1.3;font-weight:700;color:#ffffff;word-break:break-word;">
                 ${escapeHtml(headline)}
               </h1>
-              <p style="margin:0;font-size:13px;color:#a1a1aa;">
+              <p style="margin:0;font-size:13px;line-height:1.4;color:#a1a1aa;">
                 Hosted by ${escapeHtml(webinar.speakerName || "Rakkesh Kumar")} · Vairaa Coders
               </p>
             </td>
           </tr>
 
           <tr>
-            <td style="padding:26px 28px;">
+            <td class="body-pad" style="padding:26px 28px;">
               <p style="margin:0 0 12px 0;font-size:16px;font-weight:600;color:#09090b;">
                 ${escapeHtml(greeting)}
               </p>
@@ -276,55 +418,45 @@ function renderWebinarEmailHtml(input: EmailTemplateShellInput): string {
 
               ${meetSectionHtml}
 
-              <div style="margin:22px 0;border:1px solid #e4e4e7;border-radius:12px;overflow:hidden;">
-                <div style="padding:12px 16px;background:#fafafa;border-bottom:1px solid #e4e4e7;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#52525b;">
-                  Webinar Details
-                </div>
-                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-size:14px;">
-                  <tr>
-                    <td style="padding:10px 16px;color:#71717a;width:130px;border-bottom:1px solid #f4f4f5;">Session</td>
-                    <td style="padding:10px 16px;color:#09090b;font-weight:600;border-bottom:1px solid #f4f4f5;">${escapeHtml(webinar.title)}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding:10px 16px;color:#71717a;border-bottom:1px solid #f4f4f5;">Date</td>
-                    <td style="padding:10px 16px;color:#18181b;border-bottom:1px solid #f4f4f5;">${escapeHtml(formatDateDisplay(webinar.date))}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding:10px 16px;color:#71717a;border-bottom:1px solid #f4f4f5;">Time</td>
-                    <td style="padding:10px 16px;color:#18181b;border-bottom:1px solid #f4f4f5;">${escapeHtml(formatTimeRange(webinar))}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding:10px 16px;color:#71717a;border-bottom:1px solid #f4f4f5;">Duration</td>
-                    <td style="padding:10px 16px;color:#18181b;border-bottom:1px solid #f4f4f5;">${escapeHtml(formatDuration(webinar.duration))}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding:10px 16px;color:#71717a;border-bottom:1px solid #f4f4f5;">Mode</td>
-                    <td style="padding:10px 16px;color:#18181b;border-bottom:1px solid #f4f4f5;">${escapeHtml(modeDisplay)}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding:10px 16px;color:#71717a;">Speaker</td>
-                    <td style="padding:10px 16px;color:#18181b;">${escapeHtml(webinar.speakerName || "Rakkesh Kumar")}${webinar.speakerRole ? ` (${escapeHtml(webinar.speakerRole)})` : ""}</td>
-                  </tr>
-                </table>
-              </div>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0;border:1px solid #e4e4e7;border-radius:12px;overflow:hidden;">
+                <tr>
+                  <td style="padding:12px 16px;background-color:#fafafa;border-bottom:1px solid #e4e4e7;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#52525b;">
+                    Webinar Details
+                  </td>
+                </tr>
+                ${detailsRowsHtml}
+              </table>
 
               ${groupSectionHtml}
 
-              <div style="margin:24px 0 8px 0;padding-top:18px;border-top:1px solid #e4e4e7;">
-                <p style="margin:0 0 10px 0;font-size:13px;font-weight:600;color:#18181b;">
-                  Connect with Rakkesh Kumar &amp; Vairaa Coders
-                </p>
-                <div>${socialButtonsHtml}</div>
-              </div>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0 4px 0;border-top:1px solid #e4e4e7;">
+                <tr>
+                  <td style="padding-top:18px;">
+                    <p style="margin:0 0 10px 0;font-size:13px;font-weight:600;color:#18181b;">
+                      Connect with Rakkesh Kumar &amp; Vairaa Coders
+                    </p>
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="social-table">
+                      <tr>
+                        ${socialButtonsHtml}
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
 
           <tr>
-            <td style="padding:16px 28px;background:#fafafa;border-top:1px solid #e4e4e7;font-size:12px;line-height:1.5;color:#71717a;">
+            <td class="footer-pad" style="padding:16px 28px;background-color:#fafafa;border-top:1px solid #e4e4e7;font-size:12px;line-height:1.5;color:#71717a;">
               ${escapeHtml(footerNote)}
             </td>
           </tr>
         </table>
+        <!--[if mso]>
+        </td>
+        </tr>
+        </table>
+        <![endif]-->
       </td>
     </tr>
   </table>

@@ -81,6 +81,9 @@ export default function RegistrationsConsole() {
   const [reminderSubject, setReminderSubject] = useState("");
   const [customMessage, setCustomMessage] = useState("");
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
+  const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">(
+    "desktop"
+  );
   const [previewLoading, setPreviewLoading] = useState(false);
   const [sendingReminder, setSendingReminder] = useState(false);
   const [reminderFeedback, setReminderFeedback] = useState<{
@@ -958,22 +961,52 @@ export default function RegistrationsConsole() {
               )}
 
               {previewHtml && (
-                <div className="border border-zinc-200 rounded-xl overflow-hidden">
-                  <div className="bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-700 flex items-center justify-between">
+                <div className="border border-zinc-200 rounded-xl overflow-hidden bg-zinc-100">
+                  <div className="bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-700 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200">
                     <span>Email Template Preview</span>
-                    <button
-                      type="button"
-                      onClick={() => setPreviewHtml(null)}
-                      className="text-zinc-500 hover:text-zinc-900 cursor-pointer"
-                    >
-                      Hide Preview
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <div className="inline-flex rounded-md border border-zinc-300 bg-white p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewDevice("desktop")}
+                          className={`px-2 py-0.5 rounded text-[11px] font-medium cursor-pointer ${
+                            previewDevice === "desktop"
+                              ? "bg-zinc-950 text-white"
+                              : "text-zinc-600 hover:text-zinc-900"
+                          }`}
+                        >
+                          Desktop
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewDevice("mobile")}
+                          className={`px-2 py-0.5 rounded text-[11px] font-medium cursor-pointer ${
+                            previewDevice === "mobile"
+                              ? "bg-zinc-950 text-white"
+                              : "text-zinc-600 hover:text-zinc-900"
+                          }`}
+                        >
+                          Mobile (375px)
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewHtml(null)}
+                        className="text-zinc-500 hover:text-zinc-900 cursor-pointer"
+                      >
+                        Hide Preview
+                      </button>
+                    </div>
                   </div>
-                  <iframe
-                    title="Webinar Reminder Email Preview"
-                    srcDoc={previewHtml}
-                    className="w-full h-[420px] bg-zinc-50 border-0"
-                  />
+                  <div className="p-2 flex justify-center bg-zinc-100">
+                    <iframe
+                      title="Webinar Reminder Email Preview"
+                      srcDoc={previewHtml}
+                      className={`h-[460px] bg-zinc-50 border border-zinc-200 rounded-lg transition-all ${
+                        previewDevice === "mobile" ? "w-[375px]" : "w-full"
+                      }`}
+                    />
+                  </div>
                 </div>
               )}
             </div>
