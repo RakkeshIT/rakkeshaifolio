@@ -1,54 +1,130 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ProfileCard from "../../../components/ProfileCard";
 import Me from "../assets/ME.png";
 import Link from "next/link";
 import { coreAPI } from "@/services/coreAPI";
 import Spinner from "@/components/shadcn-studio/Spinner";
 import AlertDialogDemo from "@/components/shadcn-studio/dialog/dialog-01";
+import { FieldError } from "@/components/ui/status-dialog";
+import { useErrorDialog } from "@/components/providers/GlobalErrorProvider";
+import {
+  extractErrorDetails,
+  extractErrorMessage,
+  isValidEmail,
+} from "@/app/lib/errorHandler";
 
-type formProps = {
+type FormProps = {
   email: string;
   message: string;
 };
+
+type FormErrors = Partial<Record<keyof FormProps, string>>;
+
+function validateContactForm(values: FormProps): FormErrors {
+  const errors: FormErrors = {};
+
+  if (!values.email.trim()) {
+    errors.email = "Email address is required.";
+  } else if (!isValidEmail(values.email)) {
+    errors.email = "Please enter a valid email address (e.g. name@example.com).";
+  }
+
+  if (!values.message.trim()) {
+    errors.message = "Please enter your message.";
+  } else if (values.message.trim().length < 10) {
+    errors.message = `Message must be at least 10 characters (${values.message.trim().length}/10).`;
+  }
+
+  return errors;
+}
+
 const Contacts = () => {
-  const [form, setForm] = useState<formProps>({
+  const { showError } = useErrorDialog();
+  const [form, setForm] = useState<FormProps>({
     email: "",
     message: "",
   });
+  const [touched, setTouched] = useState<Partial<Record<keyof FormProps, boolean>>>({});
+  const [errors, setErrors] = useState<FormErrors>({});
   const [loading, setLoading] = useState(false);
   const [showDialog, setShowDialog] = useState(false);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    const field = name as keyof FormProps;
+    const nextForm = { ...form, [field]: value };
+    setForm(nextForm);
+
+    if (touched[field] || value.trim().length > 0) {
+      const nextErrors = validateContactForm(nextForm);
+      setErrors((prev) => ({ ...prev, [field]: nextErrors[field] }));
+    }
   };
-  // Contact Form
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+
+  const handleBlur = (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const field = e.target.name as keyof FormProps;
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    const nextErrors = validateContactForm(form);
+    setErrors((prev) => ({ ...prev, [field]: nextErrors[field] }));
+  };
+
+  const retrySubmitRef = useRef<() => void>(() => {});
+
+  const submitContact = async () => {
     setLoading(true);
     try {
-      console.log("Form Data: ", form);
       const res = await coreAPI.post("/api/contact", form);
-      if (res.status == 200) {
+      if (res.status >= 200 && res.status < 300) {
         setShowDialog(true);
+        setForm({ email: "", message: "" });
+        setTouched({});
+        setErrors({});
       }
-    } catch (error) {
-      console.log("Error: ", error);
+    } catch (error: unknown) {
+      showError({
+        title: "Failed to Send Message",
+        message: extractErrorMessage(
+          error,
+          "Unable to send your message right now. Please try again."
+        ),
+        details: extractErrorDetails(error),
+        onRetry: () => retrySubmitRef.current(),
+      });
     } finally {
       setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    retrySubmitRef.current = () => {
+      void submitContact();
+    };
+  });
+
+  // Contact Form
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const validationErrors = validateContactForm(form);
+    setTouched({ email: true, message: true });
+    setErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      return;
+    }
+
+    await submitContact();
   };
 
   // DialogBox Closing
   const handloDialogClose = () => {
     setShowDialog(false);
   };
+
   return (
     <>
       <div
@@ -74,12 +150,10 @@ const Contacts = () => {
         )}
 
         {showDialog && !loading && (
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center">
-            <AlertDialogDemo
-              showDialog={showDialog}
-              close={handloDialogClose}
-            />
-          </div>
+          <AlertDialogDemo
+            showDialog={showDialog}
+            close={handloDialogClose}
+          />
         )}
 
         {/* LEFT — PROFILE */}
@@ -135,30 +209,63 @@ const Contacts = () => {
           </div>
 
           {/* CONTACT FORM */}
-          <form className="mt-6 space-y-3" onSubmit={handleSubmit}>
-            <input
-              type="email"
-              placeholder="Your Email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              className="w-full px-4 py-2 rounded-lg bg-black/40 border border-white/20 focus:outline-none focus:border-blue-500"
-            />
+          <form className="mt-6 space-y-3" onSubmit={handleSubmit} noValidate>
+            <div>
+              <input
+                type="email"
+                placeholder="Your Email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                aria-invalid={Boolean(touched.email && errors.email)}
+                aria-describedby={errors.email ? "contact-email-error" : undefined}
+                className={`w-full px-4 py-2 rounded-lg bg-black/40 border focus:outline-none transition ${
+                  touched.email && errors.email
+                    ? "border-red-500 focus:border-red-400"
+                    : "border-white/20 focus:border-blue-500"
+                }`}
+              />
+              {touched.email && (
+                <FieldError
+                  id="contact-email-error"
+                  message={errors.email}
+                  className="text-red-400"
+                />
+              )}
+            </div>
 
-            <textarea
-              rows={3}
-              placeholder="Your Message"
-              name="message"
-              value={form.message}
-              onChange={handleChange}
-              className="w-full px-4 py-2 rounded-lg bg-black/40 border border-white/20 focus:outline-none focus:border-blue-500 resize-none"
-            />
+            <div>
+              <textarea
+                rows={3}
+                placeholder="Your Message"
+                name="message"
+                value={form.message}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                aria-invalid={Boolean(touched.message && errors.message)}
+                aria-describedby={errors.message ? "contact-message-error" : undefined}
+                className={`w-full px-4 py-2 rounded-lg bg-black/40 border focus:outline-none resize-none transition ${
+                  touched.message && errors.message
+                    ? "border-red-500 focus:border-red-400"
+                    : "border-white/20 focus:border-blue-500"
+                }`}
+              />
+              {touched.message && (
+                <FieldError
+                  id="contact-message-error"
+                  message={errors.message}
+                  className="text-red-400"
+                />
+              )}
+            </div>
 
             <button
               type="submit"
-              className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 transition font-semibold"
+              disabled={loading}
+              className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 transition font-semibold cursor-pointer"
             >
-              Send Message
+              {loading ? "Sending..." : "Send Message"}
             </button>
           </form>
         </div>

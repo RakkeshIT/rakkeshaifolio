@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { getWebinarBySlug, getWebinarSlug } from "@/app/lib/webinarSlug";
+import { sendRegistrationConfirmationEmail } from "@/app/lib/webinarEmail";
 
 function extractImageSrc(value: unknown): string | null {
   if (typeof value === "string") return value;
@@ -171,10 +172,44 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    let emailSent = false;
+    let emailStatus: "sent" | "skipped" | "failed" = "skipped";
+
+    try {
+      const result = await sendRegistrationConfirmationEmail({
+        recipientName: fullName,
+        recipientEmail: email,
+        webinar: {
+          title: webinarRecord.title,
+          date: webinarRecord.date,
+          startTime: webinarRecord.startTime,
+          endTime: webinarRecord.endTime,
+          duration: webinarRecord.duration,
+          locationType: webinarRecord.locationType,
+          location: webinarRecord.location,
+          venue: webinarRecord.venue,
+          speakerName: webinarRecord.speakerName,
+          speakerRole: webinarRecord.speakerRole,
+          speakerLinkedIn: webinarRecord.speakerLinkedIn,
+          speakerPortfolio: webinarRecord.speakerPortfolio,
+        },
+      });
+      emailSent = result.sent;
+      emailStatus = result.sent ? "sent" : result.skipped ? "skipped" : "failed";
+      if (!result.sent && result.error) {
+        console.warn("[webinar-registration-email]", result.error);
+      }
+    } catch (mailErr) {
+      emailStatus = "failed";
+      console.error("[webinar-registration-email] unexpected error:", mailErr);
+    }
+
     return NextResponse.json(
       {
         message: "Registration confirmed!",
         registration,
+        emailSent,
+        emailStatus,
       },
       { status: 201 }
     );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ClickSpark from "../components/ClickSpark";
+import { GlobalErrorProvider } from "@/components/providers/GlobalErrorProvider";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -31,11 +32,13 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ClickSpark sparkColor="red">
-          <main className="overflow-x-hidden">
-            {children}
-          </main>
-        </ClickSpark>
+        <GlobalErrorProvider>
+          <ClickSpark sparkColor="red">
+            <main className="overflow-x-hidden">
+              {children}
+            </main>
+          </ClickSpark>
+        </GlobalErrorProvider>
       </body>
     </html>
   );

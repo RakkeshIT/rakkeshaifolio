@@ -3,6 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useErrorDialog } from "@/components/providers/GlobalErrorProvider";
+import {
+  extractErrorDetails,
+  extractErrorMessage,
+  parseApiResponse,
+} from "@/app/lib/errorHandler";
 import {
   LayoutDashboard,
   Users,
@@ -54,15 +60,26 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { showError } = useErrorDialog();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
-      await fetch("/api/admin/logout", { method: "POST" });
+      const res = await fetch("/api/admin/logout", { method: "POST" });
+      await parseApiResponse(res, "Failed to sign out.");
       router.push("/auth/login");
       router.refresh();
+    } catch (err: unknown) {
+      showError({
+        title: "Sign Out Failed",
+        message: extractErrorMessage(err, "Could not sign out. Please try again."),
+        details: extractErrorDetails(err),
+        onRetry: () => {
+          void handleLogout();
+        },
+      });
     } finally {
       setLoggingOut(false);
     }
