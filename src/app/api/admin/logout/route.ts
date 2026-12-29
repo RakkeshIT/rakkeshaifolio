@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ADMIN_COOKIE_NAME } from "@/app/lib/adminAuth";
+import { ADMIN_COOKIE_NAME } from "@/lib/adminAuth";
 
 export async function POST(req: NextRequest) {
   const isHttps =

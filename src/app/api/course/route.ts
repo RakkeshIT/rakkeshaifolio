@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { uploadFileToCloudinary } from "@/app/lib/cloudinaryClient";
-import { prisma } from "@/app/lib/prisma";
-import { requireAdminSession } from "@/app/lib/requireAdmin";
+import { uploadFileToCloudinary } from "@/lib/cloudinaryClient";
+import { prisma } from "@/lib/prisma";
+import { requireAdminSession } from "@/lib/requireAdmin";
 
 type CourseLevel = "Beginner" | "Intermediate" | "Advanced";
 type CourseStatus = "Draft" | "Published" | "Completed" | "Upcoming" | "Ongoing";

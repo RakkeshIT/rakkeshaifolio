@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import cloudinary, {
   CLOUDINARY_WEBINAR_FOLDER,
   uploadFileToCloudinary,
-} from "@/app/lib/cloudinaryClient";
-import { requireAdminSession } from "@/app/lib/requireAdmin";
+} from "@/lib/cloudinaryClient";
+import { requireAdminSession } from "@/lib/requireAdmin";
 
 export async function GET() {
   const session = await requireAdminSession();

@@ -18,8 +18,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { cn } from "@/app/lib/utils";
+} from "./alert-dialog";
+import { cn } from "@/lib/utils";
 
 export type StatusDialogVariant = "error" | "success" | "warning" | "info" | "confirm";
 

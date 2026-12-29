@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import ClickSpark from "../components/ClickSpark";
+import ClickSpark from "@/components/shared/ClickSpark";
 import { GlobalErrorProvider } from "@/components/providers/GlobalErrorProvider";
 const geistSans = Geist({
   variable: "--font-geist-sans",

@@ -5,8 +5,8 @@ import {
   getConfiguredAdminEmail,
   isAdminAuthConfigured,
   validateAdminCredentials,
-} from "@/app/lib/adminAuth";
-import { checkRateLimit } from "@/app/lib/rateLimit";
+} from "@/lib/adminAuth";
+import { checkRateLimit } from "@/lib/rateLimit";
 
 export async function POST(req: NextRequest) {
   try {

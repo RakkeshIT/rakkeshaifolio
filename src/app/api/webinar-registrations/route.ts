@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/app/lib/prisma";
-import { getWebinarBySlug, getWebinarSlug } from "@/app/lib/webinarSlug";
-import { sendRegistrationConfirmationEmail } from "@/app/lib/webinarEmail";
-import { checkRateLimit } from "@/app/lib/rateLimit";
+import { prisma } from "@/lib/prisma";
+import { getWebinarBySlug, getWebinarSlug } from "@/lib/webinarSlug";
+import { sendRegistrationConfirmationEmail } from "@/lib/webinarEmail";
+import { checkRateLimit } from "@/lib/rateLimit";
 
 function extractImageSrc(value: unknown): string | null {
   if (typeof value === "string") return value;

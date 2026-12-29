@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { uploadFileToCloudinary } from "@/app/lib/cloudinaryClient";
-import { prisma } from "@/app/lib/prisma";
-import { slugifyWebinarTitle } from "@/app/lib/webinarSlug";
-import { requireAdminSession } from "@/app/lib/requireAdmin";
+import { uploadFileToCloudinary } from "@/lib/cloudinaryClient";
+import { prisma } from "@/lib/prisma";
+import { slugifyWebinarTitle } from "@/lib/webinarSlug";
+import { requireAdminSession } from "@/lib/requireAdmin";
 
 export async function POST(req: NextRequest) {
   const session = await requireAdminSession();

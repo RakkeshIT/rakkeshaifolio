@@ -16,7 +16,7 @@ import {
 import {
   extractErrorDetails,
   extractErrorMessage,
-} from "@/app/lib/errorHandler";
+} from "@/lib/errorHandler";
 
 export interface DialogRequest {
   variant?: StatusDialogVariant;

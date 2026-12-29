@@ -1,0 +1,265 @@
+/* Lanyard badge. Every size is in em, so font-size on .card scales the whole badge. */
+.card {
+  /* Pointer position, -1 to 1 from the centre of the badge */
+  --x: 0;
+  --y: 0;
+  --ang: 320deg;
+  --c1: #ff2d6f;
+  --c2: #ff8a3d;
+  --c3: #7a2bff;
+  position: relative;
+  width: 26em;
+  height: 36em;
+  margin-inline: auto;
+  font-size: 10px;
+  line-height: 1.35;
+  color: #fff;
+  perspective: 100em;
+}
+
+@media (min-width: 1024px) {
+  .card {
+    font-size: 12px;
+  }
+}
+
+.inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Turns to the back and stays there until the pointer leaves */
+.flipped .inner {
+  transform: rotateY(180deg);
+}
+
+/* Long enough to always reach the top of the section, which clips it. */
+.strap {
+  position: absolute;
+  left: 11.9em;
+  bottom: 34.6em;
+  width: 2.2em;
+  height: 80em;
+  background: linear-gradient(90deg, #1d1d27, #5a5a6b 40%, #2c2c38 60%, #12121a);
+  pointer-events: none;
+}
+
+.clip {
+  position: absolute;
+  left: 11.4em;
+  top: 0.8em;
+  width: 3.2em;
+  height: 3.2em;
+  border-radius: 0.7em;
+  background: linear-gradient(90deg, #6d7380, #fafbff 42%, #9aa1ae 60%, #5d6370);
+  transform: translateZ(3px);
+}
+
+.face {
+  position: absolute;
+  inset: 2.6em 1.2em 0;
+  overflow: hidden;
+  border-radius: 1.8em;
+  backface-visibility: hidden;
+  background:
+    radial-gradient(90% 60% at 12% 4%, var(--c1), transparent 72%),
+    radial-gradient(85% 60% at 100% 26%, var(--c2), transparent 72%),
+    radial-gradient(90% 50% at 30% 72%, var(--c3), transparent 75%),
+    #0a0a12;
+  box-shadow:
+    0 30px 60px -24px #000,
+    0 0 70px -18px var(--c1);
+}
+
+/* Bright rim that follows the pointer */
+.face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from calc(var(--ang) - 80deg),
+    #ffffff2e,
+    var(--c2) 40deg,
+    #fff 70deg,
+    #fff 90deg,
+    var(--c1) 120deg,
+    #ffffff2e 160deg,
+    #ffffff2e
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* Glass shine: a streak of light that sweeps across the badge */
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 34%,
+    #ffffff14 42%,
+    #ffffff57 50%,
+    #ffffff14 56%,
+    transparent 64%
+  );
+  transform: translateX(-100%);
+  animation: shine 5s ease-in-out infinite;
+}
+
+.back::after {
+  animation: none;
+}
+
+/* One sweep across the back as it comes into view */
+.flipped .back::after {
+  animation: shine-once 1.3s ease-out 0.45s;
+}
+
+@keyframes shine {
+  0%,
+  55% {
+    transform: translateX(-100%);
+  }
+  85%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes shine-once {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Rainbow foil and a soft glare that follow the pointer */
+.foil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+  mix-blend-mode: color-dodge;
+  background:
+    radial-gradient(
+      circle at calc(50% + var(--x) * 50%) calc(50% + var(--y) * 50%),
+      #ffffff40,
+      transparent 45%
+    ),
+    repeating-linear-gradient(
+      118deg,
+      #ff5f8a66 0,
+      #ffd76b66 7%,
+      #6bffc166 14%,
+      #5fb8ff66 21%,
+      #c88bff66 28%,
+      #ff5f8a66 35%
+    );
+  background-size: auto, 280% 280%;
+  background-position:
+    0 0,
+    calc(50% + var(--x) * 45%) calc(50% + var(--y) * 45%);
+  mask-image: radial-gradient(
+    circle at calc(50% + var(--x) * 50%) calc(50% + var(--y) * 50%),
+    #000,
+    transparent 75%
+  );
+}
+
+.flipped .foil {
+  opacity: 0.75;
+}
+
+/* The back is mirrored, so mirror the pointer too */
+.back .foil {
+  --x: var(--mx);
+}
+
+.back > p {
+  position: relative;
+  z-index: 2;
+}
+
+.back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.4em;
+  text-align: center;
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(90% 45% at 100% 0, color-mix(in srgb, var(--c1) 55%, transparent), transparent),
+    radial-gradient(90% 40% at 0 100%, color-mix(in srgb, var(--c2) 45%, transparent), transparent),
+    linear-gradient(160deg, #1a1a24, #0a0a10);
+}
+
+.slot {
+  position: absolute;
+  left: 8.8em;
+  top: 1em;
+  width: 6em;
+  height: 0.9em;
+  border-radius: 0.9em;
+  background: #050508;
+  box-shadow: 0 1px 0 #ffffff59;
+}
+
+.photo {
+  display: block;
+  width: 21.2em;
+  max-width: none;
+  height: auto;
+  margin: 3.2em 1.2em 0;
+  mask-image: linear-gradient(#000 68%, transparent);
+}
+
+.foot {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  padding: 6em 1.8em 1.8em;
+  background: linear-gradient(transparent, #07070ce6 58%);
+}
+
+.name {
+  font-size: 2.3em;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.role {
+  margin-top: 0.3em;
+  font-size: 1.5em;
+  color: #ffffffd9;
+}
+
+.bio {
+  margin-top: 0.8em;
+  font-size: 1.5em;
+  line-height: 1.55;
+  color: #ffffffe6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inner {
+    transition: none;
+  }
+
+  .face::after,
+  .flipped .back::after {
+    animation: none;
+  }
+}

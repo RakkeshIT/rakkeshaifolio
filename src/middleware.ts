@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   ADMIN_COOKIE_NAME,
   verifyAdminSessionToken,
-} from "@/app/lib/adminAuth";
+} from "@/lib/adminAuth";
 
 export async function middleware(req: NextRequest) {
   const token = req.cookies.get(ADMIN_COOKIE_NAME)?.value;

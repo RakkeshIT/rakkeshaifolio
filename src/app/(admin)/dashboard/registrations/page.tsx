@@ -1,4 +1,4 @@
-import RegistrationsConsole from "@/app/(admin)/components/RegistrationsConsole";
+import RegistrationsConsole from "@/components/pages/admin/RegistrationsConsole";
 
 export default function RegistrationsPage() {
   return <RegistrationsConsole />;

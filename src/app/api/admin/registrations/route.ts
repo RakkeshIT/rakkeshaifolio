@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/app/lib/prisma";
-import { requireAdminSession } from "@/app/lib/requireAdmin";
-import { getAllWebinarTitles } from "@/app/lib/webinarSlug";
+import { prisma } from "@/lib/prisma";
+import { requireAdminSession } from "@/lib/requireAdmin";
+import { getAllWebinarTitles } from "@/lib/webinarSlug";
 
 export async function GET(req: NextRequest) {
   const session = await requireAdminSession();

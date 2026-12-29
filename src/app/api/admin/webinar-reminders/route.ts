@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/app/lib/prisma";
-import { requireAdminSession } from "@/app/lib/requireAdmin";
-import { getWebinarBySlug, slugifyWebinarTitle } from "@/app/lib/webinarSlug";
+import { prisma } from "@/lib/prisma";
+import { requireAdminSession } from "@/lib/requireAdmin";
+import { getWebinarBySlug, slugifyWebinarTitle } from "@/lib/webinarSlug";
 import {
   buildWebinarReminderEmail,
   getEmailConfigStatus,
   sendWebinarReminderEmail,
   type WebinarEmailDetails,
-} from "@/app/lib/webinarEmail";
+} from "@/lib/webinarEmail";
 
 function isValidHttpUrl(value: string): boolean {
   try {
