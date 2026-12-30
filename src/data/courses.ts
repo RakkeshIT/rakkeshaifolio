@@ -1,3 +1,4 @@
+import { ROLE } from "./profile";
 import Python2Days from "@/assets/Course/Python2Days.jpg";
 import FSD from "@/assets/Course/FSD.jpg";
 import MERN from "@/assets/Course/MERN.jpg";
@@ -27,9 +28,9 @@ export const Courses = [
     thumbnail: Python2Days,
     instructor_image_url: Profile,
     instructor_name: "Rakkesh Kumar",
-    instructor_role: "Software Developer & Trainer",
+    instructor_role: `${ROLE} & Trainer`,
     instructor_bio:
-      "[MERN] Full Stack Developer with expertise in Python and Web Development. Passionate about teaching and helping students start their tech careers.",
+      `${ROLE} with expertise in Python and Web Development. Passionate about teaching and helping students start their tech careers.`,
     instructor_linkedin: "https://www.linkedin.com/in/rakkeshit/",
     instructor_portfolio: "https://rakkeshaifolio.vercel.app/",
     status: "Completed",
@@ -60,9 +61,9 @@ export const Courses = [
     thumbnail: FSD,
     instructor_image_url: Profile,
     instructor_name: "Rakkesh Kumar",
-    instructor_role: "Software Developer & Trainer",
+    instructor_role: `${ROLE} & Trainer`,
     instructor_bio:
-      "[MERN] Full Stack Developer with expertise in web development. Passionate about teaching and helping students become professional developers.",
+      `${ROLE} with expertise in web development. Passionate about teaching and helping students become professional developers.`,
     instructor_linkedin: "https://www.linkedin.com/in/rakkeshit/",
     instructor_portfolio: "https://rakkeshaifolio.vercel.app/",
     status: "Completed",
@@ -93,9 +94,9 @@ export const Courses = [
     thumbnail: MERN,
     instructor_image_url: Profile,
     instructor_name: "Rakkesh Kumar",
-    instructor_role: "Software Developer & Trainer",
+    instructor_role: `${ROLE} & Trainer`,
     instructor_bio:
-      "[MERN] Full Stack Developer with expertise in web development. Passionate about teaching and helping students become professional developers.",
+      `${ROLE} with expertise in web development. Passionate about teaching and helping students become professional developers.`,
     instructor_linkedin: "https://www.linkedin.com/in/rakkeshit/",
     instructor_portfolio: "https://rakkeshaifolio.vercel.app/",
     eligibility:
@@ -140,10 +141,10 @@ export const Courses = [
 
     instructor_name: "Rakkesh Kumar",
 
-    instructor_role: "Software Developer & Career Mentor",
+    instructor_role: `${ROLE} & Career Mentor`,
 
     instructor_bio:
-      "Full Stack Developer and Trainer with expertise in AI-powered workflows, modern web development, and career mentoring. Passionate about helping students and job seekers improve their profiles, master AI tools, and land better opportunities using smart job search strategies.",
+      `${ROLE} and Trainer with expertise in AI-powered workflows, modern web development, and career mentoring. Passionate about helping students and job seekers improve their profiles, master AI tools, and land better opportunities using smart job search strategies.`,
 
     instructor_linkedin:
       "https://www.linkedin.com/in/rakkeshit/",

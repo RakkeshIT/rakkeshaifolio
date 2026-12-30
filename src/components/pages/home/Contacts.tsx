@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
+import { ROLE } from "@/data/profile";
 import ProfileCard from "@/components/shared/ProfileCard";
 import ProfilePhoto from "@/assets/profile-badge.webp";
 import Link from "next/link";
@@ -158,7 +159,7 @@ const Contacts = () => {
         <div>
           <ProfileCard
             name="Rakkesh Kumar K"
-            role="Full Stack Developer"
+            role={ROLE}
             image={ProfilePhoto}
           />
         </div>

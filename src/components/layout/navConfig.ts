@@ -15,6 +15,15 @@ export type SectionKey =
 
 export type SectionRefs = Record<SectionKey, RefObject<HTMLDivElement>>;
 
+/** Id of each home page section, so other pages can link to it as "/#about" */
+export const sectionIds: Record<SectionKey, string> = {
+  homeRef: "home",
+  aboutRef: "about",
+  skillRef: "skills",
+  projectsRef: "projects",
+  contactRef: "contact",
+};
+
 export type MenuLink = {
   label: string;
   desc: string;

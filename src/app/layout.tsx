@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ClickSpark from "@/components/shared/ClickSpark";
+import { ROLE } from "@/data/profile";
 import { GlobalErrorProvider } from "@/components/providers/GlobalErrorProvider";
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Rakkesh developer portfolio",
+  title: `Rakkesh Kumar | ${ROLE}`,
   description:
-    "Rakkesh developer portfolio website showcasing skills and projects.",
+    `Portfolio of Rakkesh Kumar, ${ROLE}, showcasing skills and projects.`,
   icons: {
     icon: "/titlelogo.png",
   },

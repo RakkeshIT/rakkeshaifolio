@@ -1,236 +1,273 @@
 "use client";
 
-import Image from "next/image";
-import profile from "@/assets/Profile1.png";
-import { useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
 import {
-  FileText,
   Briefcase,
-  GraduationCap,
   Download,
+  FileText,
+  GraduationCap,
+  LetterText,
   Mic,
   X,
-  LetterText,
 } from "lucide-react";
-import Link from "next/link";
-type Props = {
-  industry: React.RefObject<HTMLDivElement>;
-  techTalk: React.RefObject<HTMLDivElement>;
+import portrait from "@/assets/profile-badge.webp";
+import { ROLE } from "@/data/profile";
+import ProfileCard3D from "./ProfileCard3D";
+
+type ModalType = "experience" | "relieving";
+
+const stats = [
+  { value: "1.5+", label: "Years in IT" },
+  { value: "5+", label: "Projects Delivered" },
+  { value: "5+", label: "Tech Talks" },
+];
+
+const certificates: Record<
+  ModalType,
+  { title: string; items: { role: string; company: string; file: string }[] }
+> = {
+  experience: {
+    title: "Experience Certificates",
+    items: [
+      {
+        role: "Software Trainer & Developer",
+        company: "G-TEC Computer Education",
+        file: "https://drive.google.com/file/d/1aQ1JA0wUXRCbOobu5UEuDbQADjdX-OqI/view?usp=drive_link",
+      },
+    ],
+  },
+  relieving: {
+    title: "Relieving Letters",
+    items: [
+      {
+        role: "Software Trainer & Developer",
+        company: "G-TEC Computer Education",
+        file: "https://drive.google.com/file/d/1Y6dPdhB_SMggBhWw2wgoZ_FhGmOil4Na/view?usp=sharing",
+      },
+    ],
+  },
 };
-type ModalType = "experience" | "relieving" | null;
 
-export default function ExperienceHero({ section }: { section: Props }) {
-  const [modalType, setModalType] = useState<ModalType>(null);
+const EASE = [0.22, 0.61, 0.36, 1] as const;
+const container: Variants = {
+  shown: { transition: { staggerChildren: 0.09 } },
+};
+const item: Variants = {
+  hidden: { opacity: 0, y: 22 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
+};
 
-  const experienceCertificates = [
-    {
-      role: "Software Trainer & Developer",
-      company: "G-TEC Computer Education",
-      file: "https://drive.google.com/file/d/1aQ1JA0wUXRCbOobu5UEuDbQADjdX-OqI/view?usp=drive_link"
-    },
-    // {
-    //   role: "MERN Full Stack Developer",
-    //   company: "FireSky Technologies",
-    //   file: "",
-    // },
-  ];
+const resourceLink =
+  "flex cursor-pointer items-center gap-2 transition-colors hover:text-orange-400";
 
-  const relievingLetters = [
-    {
-      role: "Software Trainer & Developer",
-      company: "G-TEC Computer Education",
-      file: "https://drive.google.com/file/d/1Y6dPdhB_SMggBhWw2wgoZ_FhGmOil4Na/view?usp=sharing",
-    },
-    // {
-    //   role: "MERN Full Stack Developer",
-    //   company: "FireSky Technologies",
-    //   file: "/certificates/firesky-relieving.pdf",
-    // },
-  ];
+const scrollToSection = (e: MouseEvent<HTMLAnchorElement>) => {
+  e.preventDefault();
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  document
+    .querySelector(e.currentTarget.hash)
+    ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+};
 
-  const scrollTo = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    ref: React.RefObject<HTMLDivElement>,
-  ) => {
-    e.preventDefault();
-    ref.current?.scrollIntoView({ behavior: "smooth" });
-  };
+export default function ExperienceHero() {
+  const [modalType, setModalType] = useState<ModalType | null>(null);
+
+  useEffect(() => {
+    if (!modalType) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModalType(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [modalType]);
+
   return (
-    <section className="relative min-h-screen bg-black text-white flex items-center overflow-hidden  py-8 md:p-10">
-      {/* Background Glow */}
-      <div className="absolute w-[250px] h-[250px] sm:w-[400px] sm:h-[400px] lg:w-[600px] lg:h-[600px] bg-orange-600/20 blur-[80px] sm:blur-[120px] lg:blur-[150px] rounded-full top-[-80px] right-[-80px] lg:top-[-120px] lg:right-[-120px]" />
+    <section className="relative flex min-h-svh items-center overflow-hidden bg-black pt-28 pb-16">
+      {/* Background glow, behind the card */}
+      <div className="absolute top-1/2 -right-40 size-[24rem] -translate-y-1/2 rounded-full bg-orange-600/20 blur-[120px] lg:right-0 lg:size-[36rem]" />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-10 md:gap-20 items-center">
-        {/* LEFT CONTENT */}
-        <div>
-          <Link href="/" className="underline">
-            Back to Home
-          </Link>
-          <p className="text-orange-500 uppercase tracking-widest text-sm mb-4 mt-5">
-            Full Stack Developer with AI
-          </p>
-
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold leading-tight">
+      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-16 px-6 lg:grid-cols-[7fr_5fr] lg:gap-12">
+        <motion.div variants={container} initial="hidden" animate="shown">
+          <motion.h1
+            variants={item}
+            className="text-4xl leading-tight font-bold tracking-tight sm:text-5xl md:text-6xl"
+          >
             Rakkesh Kumar J
-          </h1>
+          </motion.h1>
+          <motion.p
+            variants={item}
+            className="mt-3 text-xl font-medium text-orange-400"
+          >
+            {ROLE}
+          </motion.p>
 
-          <p className="mt-6 text-lg text-gray-400 max-w-xl leading-relaxed">
-            MERN Stack Developer building scalable CRM systems, enterprise
-            backend architectures, and continuously mentoring developers through real-world
-            tech sessions.
-          </p>
+          <motion.p
+            variants={item}
+            className="mt-6 max-w-xl text-lg leading-relaxed text-neutral-300"
+          >
+            Building scalable CRM systems and enterprise backend architectures
+            with the MERN stack, and continuously mentoring developers through
+            real-world tech sessions.
+          </motion.p>
 
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-4 sm:gap-6 md:gap-10 mt-12 max-w-lg">
-            <div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-orange-500">1.5+</h2>
-              <p className="text-gray-400 text-xs sm:text-sm mt-2">Years in IT</p>
-            </div>
-            <div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-orange-500">5+</h2>
-              <p className="text-gray-400 text-xs sm:text-sm mt-2">Projects Delivered</p>
-            </div>
-            <div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-orange-500">5+</h2>
-              <p className="text-gray-400 text-xs sm:text-sm mt-2">Tech Talks</p>
-            </div>
-          </div>
+          <motion.dl
+            variants={item}
+            className="mt-10 grid max-w-lg grid-cols-3 gap-4 sm:gap-8"
+          >
+            {stats.map(({ value, label }) => (
+              <div key={label} className="flex flex-col-reverse justify-end">
+                <dt className="mt-1 text-xs text-neutral-400 sm:text-sm">
+                  {label}
+                </dt>
+                <dd className="text-3xl font-bold sm:text-4xl">{value}</dd>
+              </div>
+            ))}
+          </motion.dl>
 
-          {/* CTA Buttons */}
-          <div className="flex gap-6 mt-12 flex-wrap">
+          <motion.div variants={item} className="mt-10 flex flex-wrap gap-4">
             <a
               href="#industry"
-              onClick={(e) => scrollTo(e, section.industry)}
-              className="flex items-center gap-2 px-8 py-3 bg-orange-600 rounded-full hover:bg-orange-500 transition duration-300 shadow-lg shadow-orange-600/20"
+              onClick={scrollToSection}
+              className="flex items-center gap-2 rounded-full bg-orange-700 px-7 py-3 font-medium text-white transition-colors duration-300 hover:bg-orange-600"
             >
               <Briefcase size={18} />
               Industry Experience
             </a>
-
             <a
-              href=""
-              onClick={(e) => scrollTo(e, section.techTalk)}
-              className="relative flex items-center gap-2 px-8 py-3 rounded-full border border-neutral-700 overflow-hidden group"
+              href="#techtalks"
+              onClick={scrollToSection}
+              className="flex items-center gap-2 rounded-full border border-neutral-700 px-7 py-3 font-medium transition-colors duration-300 hover:border-orange-500 hover:text-orange-400"
             >
-              <span className="relative z-10 flex items-center gap-2 transition-colors duration-300 group-hover:text-black">
-                <Mic size={18} />
-                Webinars & Talks
-              </span>
-
-              <span className="absolute inset-0 bg-orange-600 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
+              <Mic size={18} />
+              Webinars & Talks
             </a>
-          </div>
+          </motion.div>
 
-          {/* Resource Links */}
-          <div className="mt-10 flex flex-wrap gap-6 text-sm text-gray-400">
+          <motion.div
+            variants={item}
+            className="mt-9 flex flex-wrap gap-x-6 gap-y-4 text-sm text-neutral-400"
+          >
             <a
               href="https://drive.google.com/file/d/1TcofeEal1XOcUgIXI5gU3GNXAzNMzI8X/view?usp=sharing"
               target="_blank"
-              className="flex items-center gap-2 hover:text-orange-500 transition"
+              rel="noopener noreferrer"
+              className={resourceLink}
             >
               <Download size={16} />
               Resume
             </a>
-
             <a
               href="https://docs.google.com/document/d/1DNCBzZMfebX7tF5GUOLOHOl8J7bxb7dC/edit?usp=drive_link&ouid=113524210708981357379&rtpof=true&sd=true"
               target="_blank"
-              className="flex items-center gap-2 hover:text-orange-500 transition"
+              rel="noopener noreferrer"
+              className={resourceLink}
             >
               <FileText size={16} />
               Cover Letter
             </a>
-
             <button
+              type="button"
               onClick={() => setModalType("experience")}
-              className="flex items-center gap-2 hover:text-orange-500 transition"
+              className={resourceLink}
             >
               <Briefcase size={16} />
               Experience Certificate
             </button>
-
             <button
+              type="button"
               onClick={() => setModalType("relieving")}
-              className="flex items-center gap-2 hover:text-orange-500 transition"
+              className={resourceLink}
             >
               <LetterText size={16} />
               Relieving Letter
             </button>
-
             <a
               href="https://drive.google.com/file/d/1s-ns5367rc9wAzzJA9KghHJfbkDLiahp/view?usp=drive_link"
               target="_blank"
-              className="flex items-center gap-2 hover:text-orange-500 transition"
+              rel="noopener noreferrer"
+              className={resourceLink}
             >
               <GraduationCap size={16} />
               Internship Certificate
             </a>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
-        {/* RIGHT IMAGE */}
-        <div className="relative flex justify-center">
-          {/* Accent Layer */}
-          <div className="absolute w-[240px] h-[310px] sm:w-[300px] sm:h-[390px] lg:w-[340px] lg:h-[440px] bg-orange-600/20 rounded-3xl rotate-6 blur-md" />
-
-          {/* Image Card */}
-          <div className="relative w-[240px] h-[310px] sm:w-[300px] sm:h-[390px] lg:w-[340px] lg:h-[440px] rounded-3xl overflow-hidden border border-neutral-800 shadow-2xl">
-            <Image
-              src={profile}
-              alt="Rakkesh Kumar"
-              fill
-              className="object-cover"
-            />
-          </div>
+        <div className="flex justify-center">
+          <ProfileCard3D
+            name="Rakkesh Kumar"
+            role={ROLE}
+            image={portrait}
+          />
         </div>
       </div>
 
-      {modalType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-          <div className="relative w-[95%] max-w-lg bg-neutral-900 border border-neutral-800 rounded-2xl p-5 sm:p-8 shadow-2xl max-h-[85vh] overflow-y-auto">
-            {/* Close Button */}
-            <button
-              onClick={() => setModalType(null)}
-              className="absolute top-5 right-5 text-gray-400 hover:text-white"
+      <AnimatePresence>
+        {modalType && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setModalType(null);
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm"
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="certificate-title"
+              initial={{ y: 24, scale: 0.97 }}
+              animate={{ y: 0, scale: 1 }}
+              exit={{ y: 12, scale: 0.98 }}
+              transition={{ duration: 0.3, ease: EASE }}
+              className="relative max-h-[85vh] w-[95%] max-w-lg overflow-y-auto rounded-2xl border border-neutral-800 bg-neutral-900 p-5 shadow-2xl sm:p-8"
             >
-              <X size={20} />
-            </button>
+              <button
+                type="button"
+                autoFocus
+                aria-label="Close"
+                onClick={() => setModalType(null)}
+                className="absolute top-5 right-5 cursor-pointer text-neutral-400 hover:text-white"
+              >
+                <X size={20} />
+              </button>
 
-            <h2 className="text-2xl font-bold text-white mb-6">
-              {modalType === "experience"
-                ? "Experience Certificates"
-                : "Relieving Letters"}
-            </h2>
+              <h2 id="certificate-title" className="mb-6 text-2xl font-bold">
+                {certificates[modalType].title}
+              </h2>
 
-            <div className="space-y-4">
-              {(modalType === "experience"
-                ? experienceCertificates
-                : relievingLetters
-              ).map((item, index) => (
-                <div
-                  key={index}
-                  className="flex items-center justify-between flex-wrap gap-3 bg-neutral-800 p-4 rounded-xl border border-neutral-700"
-                >
-                  <div className="min-w-0">
-                    <p className="text-white font-semibold break-words">{item.role}</p>
-                    <p className="text-sm text-gray-400 break-words">{item.company}</p>
-                  </div>
-
-                  <a
-                    href={item.file}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-4 py-2 bg-orange-600 rounded-full text-sm hover:bg-orange-500 transition shrink-0"
+              <div className="space-y-4">
+                {certificates[modalType].items.map((cert) => (
+                  <div
+                    key={cert.file}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-700 bg-neutral-800 p-4"
                   >
-                    <Download size={16} />
-                    Download
-                  </a>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+                    <div className="min-w-0">
+                      <p className="font-semibold break-words">{cert.role}</p>
+                      <p className="text-sm break-words text-neutral-400">
+                        {cert.company}
+                      </p>
+                    </div>
+                    <a
+                      href={cert.file}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex shrink-0 items-center gap-2 rounded-full bg-orange-700 px-4 py-2 text-sm transition-colors hover:bg-orange-600"
+                    >
+                      <Download size={16} />
+                      Download
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

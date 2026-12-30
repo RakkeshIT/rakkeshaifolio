@@ -22,17 +22,20 @@ export default function TechTalkDetails() {
     if (emblaApi) emblaApi.scrollNext();
   }, [emblaApi]);
 
-  if (!talk) return <div className="p-20 text-white">Talk Not Found</div>;
+  if (!talk) return <div className="px-6 py-40 text-center text-white">Talk not found</div>;
 
   return (
-    <section className="relative bg-black text-white py-16 sm:py-20 lg:py-24 overflow-hidden ">
+    <section className="relative bg-black text-white pt-28 pb-16 sm:pt-32 sm:pb-20 lg:pb-24 overflow-hidden">
       {/* Background Glow */}
       <div className="absolute w-[220px] h-[220px] sm:w-[350px] sm:h-[350px] lg:w-[500px] lg:h-[500px] bg-orange-600/20 blur-[70px] sm:blur-[110px] lg:blur-[140px] rounded-full top-[-60px] right-[-60px] lg:top-[-100px] lg:right-[-100px]" />
       <div className="absolute w-[180px] h-[180px] sm:w-[280px] sm:h-[280px] lg:w-[400px] lg:h-[400px] bg-purple-600/20 blur-[60px] sm:blur-[90px] lg:blur-[120px] rounded-full bottom-[-60px] left-[-60px] lg:bottom-[-100px] lg:left-[-100px]" />
 
       <div className="relative z-10 max-w-6xl mx-auto px-6">
-        <Link href="/experience" className="underline text-blue-300 ">
-          Back to Past Page
+        <Link
+          href="/experience#techtalks"
+          className="text-orange-400 underline underline-offset-4 transition-colors hover:text-orange-300"
+        >
+          Back to all talks
         </Link>
 
         {/* Header */}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ROLE } from "@/data/profile";
 import Image from "next/image";
 import { Linkedin, Mail } from "lucide-react";
 import Me from '@/assets/Profile.png'
@@ -15,9 +16,9 @@ const owners = [
   },
   {
     name: "Rakkesh Kumar J",
-    role: "Full Stack Developer & Founder of Vairaa Coders",
+    role: `${ROLE} & Founder of Vairaa Coders`,
     image: Me,
-    bio: "Full Stack Developer and technical architect behind Vairaa Coders. Passionate about building scalable platforms, AI-driven solutions, and empowering students through practical, industry-focused technology exposure.",
+    bio: `${ROLE} and technical architect behind Vairaa Coders. Passionate about building scalable platforms, AI-driven solutions, and empowering students through practical, industry-focused technology exposure.`,
     linkedin: "https://www.linkedin.com/in/rakkeshit/",
     email: "mailto:vairaacoders@gmail.com",
   }

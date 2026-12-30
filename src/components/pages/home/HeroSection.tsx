@@ -4,6 +4,7 @@ import { InteractiveGridPattern } from "@/components/ui/interactive-grid-pattern
 import Image from "next/image";
 import Coding from "@/assets/coding.png";
 import { motion } from "framer-motion";
+import { ROLE } from "@/data/profile";
 import { cn } from "@/lib/utils";
 import { Download, Mic, Mail, Phone, User, X } from "lucide-react";
 import { Micro_5_Charted } from "next/font/google";
@@ -65,7 +66,7 @@ const HeroSection = ({section}: {section: Props}) => {
           </h1>
 
           <p className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">
-            I’m Rakkesh Kumar, a full-stack developer with 1.5+ years of IT
+            I’m Rakkesh Kumar, an {ROLE} with 1.5+ years of IT
             experience in MERN and Next.js. I’ve worked on CRM platforms, event
             management systems and secure logins, and I take products from first
             idea to production. I also continuously mentor students and
@@ -115,7 +116,7 @@ const HeroSection = ({section}: {section: Props}) => {
               </h2>
 
               <p className="mt-1 text-sm text-indigo-600 font-medium">
-                Full-Stack Developer | AI & Modern Web Speaker
+                {ROLE} | AI & Modern Web Speaker
               </p>
 
               {/* Contact Info */}

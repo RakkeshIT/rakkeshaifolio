@@ -1,26 +1,16 @@
-'use client'
-import React, { useRef } from 'react'
-import ExperienceHero from './ExperienceHero'
-import IndustryExperience from './IndustryExperience'
-import TechTalkSection from './TechTalkSection'
+"use client";
 
-const Experience = () => {
-    const industry = useRef<HTMLDivElement>(null!)
-    const techTalk = useRef<HTMLDivElement>(null!)
+import { MotionConfig } from "framer-motion";
+import ExperienceHero from "./ExperienceHero";
+import IndustryExperience from "./IndustryExperience";
+import TechTalkSection from "./TechTalkSection";
+
+export default function ExperiencePage() {
   return (
-    <>
-    <div>
-        <ExperienceHero section={{ industry, techTalk}}/>
-    </div>
-    <div ref={industry}>
-        <IndustryExperience/>
-    </div>
-
-    <div ref={techTalk}>
-      <TechTalkSection/>
-    </div>
-    </>
-  )
+    <MotionConfig reducedMotion="user">
+      <ExperienceHero />
+      <IndustryExperience />
+      <TechTalkSection />
+    </MotionConfig>
+  );
 }
-
-export default Experience

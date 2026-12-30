@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { ROLE } from "@/data/profile";
 import { OrbitingCirclesDemo } from "@/components/shared/OrbitingCirclesDemo";
 
 const stats = [
@@ -35,7 +36,7 @@ const About = () => {
               <strong className="font-semibold text-gray-900">
                 Rakkesh Kumar
               </strong>
-              , a full-stack developer with 1.5+ years of IT experience. At
+              , an {ROLE} with 1.5+ years of IT experience. At
               FireSky Technologies I work on a CRM platform built with the MERN
               stack, covering secure APIs, role-based access and database
               performance.

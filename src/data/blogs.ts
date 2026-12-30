@@ -1,3 +1,4 @@
+import { ROLE } from "./profile";
 import type { StaticImageData } from "next/image";
 import jobSearchCover from "@/assets/blogs/job-search-cover.png";
 import pffr from "@/assets/blogs/Proof-First Fresher Resume Guide.webp";
@@ -53,7 +54,7 @@ export const blogPosts: BlogPost[] = [
 
         author: {
             name: "Rakkesh",
-            role: "Full Stack Developer",
+            role: ROLE,
         },
 
         publishedAt: "2026-09-30",
@@ -101,7 +102,7 @@ These are strategies that I personally followed while searching for jobs.
                 title: "My Job Search Success Story",
 
                 content: `
-Hey guys, this is Rakkesh, a Full Stack Developer.
+Hey guys, this is Rakkesh, an ${ROLE}.
 
 I started my career journey in May 2025.
 
@@ -954,7 +955,7 @@ You can follow my channels for more practical resources, templates, courses, web
         ],
         author: {
             name: "Rakkesh",
-            role: "Full Stack Developer",
+            role: ROLE,
         },
         publishedAt: "2026-10-08",
         readingTime: "10 min read",

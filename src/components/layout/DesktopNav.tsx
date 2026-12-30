@@ -5,7 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import NavMenuLink from "./NavMenuLink";
-import { navItems, type NavItem, type SectionKey } from "./navConfig";
+import {
+  navItems,
+  sectionIds,
+  type NavItem,
+  type SectionKey,
+} from "./navConfig";
 
 type MenuItem = Extract<NavItem, { type: "menu" }>;
 
@@ -18,11 +23,15 @@ const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 interface DesktopNavProps {
-  active: SectionKey;
-  onSelect: (refKey: SectionKey) => void;
+  activeLabel?: string;
+  /** Left out on pages without the home sections, where they become links */
+  onSelect?: (refKey: SectionKey) => void;
 }
 
-export default function DesktopNav({ active, onSelect }: DesktopNavProps) {
+export default function DesktopNav({
+  activeLabel,
+  onSelect,
+}: DesktopNavProps) {
   const listRef = useRef<HTMLUListElement>(null);
   const pillRef = useRef<HTMLLIElement>(null);
   const itemRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -39,9 +48,6 @@ export default function DesktopNav({ active, onSelect }: DesktopNavProps) {
     glide: false,
   });
 
-  const activeLabel = navItems.find(
-    (item) => item.type === "section" && item.refKey === active,
-  )?.label;
   const target = hovered ?? openMenu ?? activeLabel;
 
   /* The highlight rests on the current section and glides to the hovered link */
@@ -133,9 +139,15 @@ export default function DesktopNav({ active, onSelect }: DesktopNavProps) {
       }`,
     };
 
-    if (item.type === "link") {
+    if (item.type === "link" || (item.type === "section" && !onSelect)) {
       return (
-        <Link href={item.href} {...shared}>
+        <Link
+          href={
+            item.type === "link" ? item.href : `/#${sectionIds[item.refKey]}`
+          }
+          aria-current={isActive ? "page" : undefined}
+          {...shared}
+        >
           {label}
         </Link>
       );
@@ -146,7 +158,7 @@ export default function DesktopNav({ active, onSelect }: DesktopNavProps) {
         <button
           type="button"
           aria-current={isActive ? "location" : undefined}
-          onClick={() => onSelect(item.refKey)}
+          onClick={() => onSelect?.(item.refKey)}
           {...shared}
         >
           {label}

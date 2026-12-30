@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   AnimatePresence,
   motion,
@@ -18,7 +18,12 @@ import Git from "@/assets/github.svg";
 import Button from "@/components/shared/NavButton";
 import DesktopNav from "./DesktopNav";
 import NavMenuLink from "./NavMenuLink";
-import { navItems, type SectionKey, type SectionRefs } from "./navConfig";
+import {
+  navItems,
+  sectionIds,
+  type SectionKey,
+  type SectionRefs,
+} from "./navConfig";
 
 const socialLinks = [
   { label: "GitHub", href: "https://github.com/RakkeshIT", icon: Git },
@@ -48,19 +53,27 @@ const menuItemVariants: Variants = {
   open: { opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE } },
 };
 
-const HeaderNavbar = ({ section }: { section: SectionRefs }) => {
+/** Pass `section` on the home page. Elsewhere the section items link back to it. */
+const HeaderNavbar = ({ section }: { section?: SectionRefs }) => {
   const router = useRouter();
+  const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
   const pendingSection = useRef<SectionKey | null>(null);
   const [active, setActive] = useState<SectionKey>("homeRef");
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  const activeLabel = navItems.find((item) => {
+    if (item.type === "section") return section && item.refKey === active;
+    return item.type === "link" && pathname.startsWith(item.href);
+  })?.label;
+
   /* Highlight the section that is on screen */
   useEffect(() => {
     const onScroll = () => {
       setIsScrolled(window.scrollY > 10);
 
+      if (!section) return;
       const line = window.innerHeight * 0.4;
       const current = navItems.findLast((item) => {
         if (item.type !== "section") return false;
@@ -98,7 +111,7 @@ const HeaderNavbar = ({ section }: { section: SectionRefs }) => {
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    section[refKey].current?.scrollIntoView({
+    section?.[refKey].current?.scrollIntoView({
       behavior: reduceMotion ? "auto" : "smooth",
     });
   };
@@ -139,7 +152,10 @@ const HeaderNavbar = ({ section }: { section: SectionRefs }) => {
               <Image src={Logo} width={84} height={36} alt="" priority />
             </Link>
 
-            <DesktopNav active={active} onSelect={goTo} />
+            <DesktopNav
+              activeLabel={activeLabel}
+              onSelect={section ? goTo : undefined}
+            />
 
             <div className="flex shrink-0 items-center gap-1">
               {socialLinks.map(({ label, href, icon }) => (
@@ -190,23 +206,29 @@ const HeaderNavbar = ({ section }: { section: SectionRefs }) => {
                   <ul>
                     {navItems.map((item) => {
                       if (item.type === "menu") return null;
-                      const isActive =
-                        item.type === "section" && item.refKey === active;
+                      const isActive = item.label === activeLabel;
+                      const linkClass = `${mobileLink} ${isActive ? "bg-indigo-50 text-indigo-600" : "text-gray-700"}`;
                       return (
                         <motion.li key={item.label} variants={menuItemVariants}>
-                          {item.type === "section" ? (
+                          {item.type === "section" && section ? (
                             <button
                               type="button"
                               aria-current={isActive ? "location" : undefined}
                               onClick={() => goTo(item.refKey)}
-                              className={`${mobileLink} ${isActive ? "bg-indigo-50 text-indigo-600" : "text-gray-700"}`}
+                              className={linkClass}
                             >
                               {item.label}
                             </button>
                           ) : (
                             <Link
-                              href={item.href}
-                              className={`${mobileLink} text-gray-700`}
+                              href={
+                                item.type === "link"
+                                  ? item.href
+                                  : `/#${sectionIds[item.refKey]}`
+                              }
+                              aria-current={isActive ? "page" : undefined}
+                              onClick={() => setIsMenuOpen(false)}
+                              className={linkClass}
                             >
                               {item.label}
                             </Link>
