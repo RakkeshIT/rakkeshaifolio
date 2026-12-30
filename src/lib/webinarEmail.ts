@@ -512,6 +512,7 @@ async function sendEmailViaConfiguredProvider(params: {
   subject: string;
   html: string;
   text: string;
+  replyTo?: string;
 }): Promise<EmailSendResult> {
   const status = getEmailConfigStatus();
 
@@ -538,6 +539,7 @@ async function sendEmailViaConfiguredProvider(params: {
         subject: params.subject,
         html: params.html,
         text: params.text,
+        reply_to: params.replyTo,
       }),
     });
 
@@ -584,6 +586,7 @@ async function sendEmailViaConfiguredProvider(params: {
     subject: params.subject,
     html: params.html,
     text: params.text,
+    replyTo: params.replyTo,
   });
 
   return {
@@ -707,5 +710,30 @@ export async function sendWebinarReminderEmail(input: {
     subject,
     html,
     text,
+  });
+}
+
+/** Emails a contact form message to the site owner. Replying to it answers the visitor. */
+export async function sendContactMessage(input: {
+  email: string;
+  message: string;
+}): Promise<EmailSendResult> {
+  const owner =
+    process.env.ADMIN_EMAIL?.trim() || process.env.SMTP_USER?.trim();
+  if (!owner) {
+    return {
+      sent: false,
+      provider: "none",
+      skipped: true,
+      error: "ADMIN_EMAIL is not set.",
+    };
+  }
+
+  return sendEmailViaConfiguredProvider({
+    to: owner,
+    replyTo: input.email,
+    subject: `Portfolio message from ${input.email}`,
+    text: `From: ${input.email}\n\n${input.message}`,
+    html: `<p><strong>From:</strong> ${escapeHtml(input.email)}</p><p style="white-space:pre-wrap">${escapeHtml(input.message)}</p>`,
   });
 }

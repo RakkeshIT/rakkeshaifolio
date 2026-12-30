@@ -5,7 +5,9 @@ import Contacts from "./Contacts";
 import HeroSection from "./HeroSection";
 import Projects from "./Projects";
 import Skill from "./Skill";
+import ChatBot from "@/components/chatbot/ChatBot";
 import HeaderNavbar from "@/components/layout/HeaderNavbar";
+import { sectionIds } from "@/components/layout/navConfig";
 
 export default function HomePage() {
   const homeRef = useRef<HTMLDivElement>(null!)
@@ -26,25 +28,33 @@ export default function HomePage() {
         }}
       />
 
-      <div ref={homeRef}>
+      <div ref={homeRef} id={sectionIds.homeRef}>
       <HeroSection section={{contactRef}}/>
       </div>
-      <div ref={aboutRef}>
+      <div ref={aboutRef} id={sectionIds.aboutRef}>
       <About/>
 
       </div>
-      <div ref={skillRef}>
+      <div ref={skillRef} id={sectionIds.skillRef}>
       <Skill/>
 
       </div>
-      <div ref={projectsRef}>
+      <div ref={projectsRef} id={sectionIds.projectsRef}>
       <Projects/>
 
       </div>
-      <div ref={contactRef}>
+      <div ref={contactRef} id={sectionIds.contactRef}>
       <Contacts/>
 
       </div>
+
+      <ChatBot
+        onContact={() =>
+          contactRef.current?.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          })
+        }
+      />
     </div>
   );
 }
