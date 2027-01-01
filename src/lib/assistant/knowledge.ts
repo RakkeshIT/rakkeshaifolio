@@ -1,6 +1,7 @@
 import { ROLE } from "@/data/profile";
 import "server-only";
 import { Courses } from "@/data/courses";
+import { CourseContact, LiveCourses, rupees } from "@/data/liveCourses";
 import icons from "@/data/icons.json";
 import projectDetails from "@/data/projectDetails.json";
 import { ProjectMaper } from "@/data/projects";
@@ -77,6 +78,11 @@ const courses = Courses.map(
     `- ${course.title} (${course.level}, ${course.status}): ${course.duration}${course.price ? `, price: ${course.price}` : ""}`,
 );
 
+const liveCourses = LiveCourses.map(
+  (course) =>
+    `- ${course.title}: ${course.duration}, 1 hour daily, fee ${rupees(course.price)}${course.oldPrice ? ` (launch offer, regular ${rupees(course.oldPrice)})` : ""}. Includes ${course.includes.join(", ")}.${course.support ? ` Then ${course.support}.` : ""}${course.needs ? ` ${course.needs}.` : ""} Topics: ${course.syllabus.map((part) => part.title).join("; ")}.`,
+);
+
 // Without the status, which can be out of date. The assistant compares the date with today.
 const webinarList = webinars.map(
   (webinar) => `- ${webinar.title}, ${webinar.date}`,
@@ -88,7 +94,8 @@ const KNOWLEDGE = [
   `# Skills\n${labels(icons.skills)}\nTools: ${labels(icons.tools)}\nPlatforms: ${labels(icons.platforms)}`,
   `# Projects\n${projects.join("\n")}`,
   `# Tech talks and workshops given\n${talks.join("\n")}`,
-  `# Courses\n${courses.join("\n")}`,
+  `# Live courses, open for joining now\n${liveCourses.join("\n")}\nPlacement assistance only, never a placement guarantee. To join: /course, or call or WhatsApp ${CourseContact.phone}.`,
+  `# Completed courses, closed for joining\n${courses.join("\n")}`,
   `# Webinars (newer ones may be on /webinar)\n${webinarList.join("\n")}`,
 ].join("\n\n");
 

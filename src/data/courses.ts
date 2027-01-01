@@ -103,7 +103,7 @@ export const Courses = [
       "Qualification Test evaluates fundamentals in HTML, CSS, and JavaScript. Candidates must score above 25 marks to qualify. Test conducted online via Google Form, one attempt only. Do not refresh or open new tabs during the test.",
     poster_link:
       "https://drive.google.com/drive/folders/1odzG0EKuKUj0_xNAL_rxgR1Eo3zoKPiF?usp=sharing",
-    status: "Ongoing",
+    status: "Completed",
     created_at: "2026-02-27 00:00:00+00",
     updated_at: "2026-02-27 00:00:00+00",
   },
@@ -192,7 +192,7 @@ export const Courses = [
         "Google AI Mode"
       ],
 
-    status: "Upcoming",
+    status: "Completed",
 
     created_at: "2026-05-20 00:00:00+00",
 

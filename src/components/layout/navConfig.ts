@@ -67,7 +67,7 @@ export const navItems: NavItem[] = [
       },
       {
         label: "Courses",
-        desc: "Python, full stack and job search",
+        desc: "Full stack, AI SaaS, AI agents and more",
         href: "/course",
         icon: GraduationCap,
         preview: CoursePreview,

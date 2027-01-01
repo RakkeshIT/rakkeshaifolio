@@ -1,20 +1,17 @@
-'use client'
-import CourseCard from './CourseCard'
-import Hero3D from './Hero3D'
-import React, { useRef } from 'react'
+import HeaderNavbar from "@/components/layout/HeaderNavbar";
+import CompletedCourses from "./CompletedCourses";
+import CourseContactSection from "./CourseContactSection";
+import CourseHero from "./CourseHero";
+import LiveCourses from "./LiveCourses";
 
-const CourseList = () => {
-  const courseRef = useRef<HTMLDivElement>(null!)
+export default function CourseListPage() {
   return (
-    <div>
-      <Hero3D section={{ courseRef }} />
-
-      <div ref={courseRef}>
-        <CourseCard />
-
-      </div>
-    </div>
-  )
+    <>
+      <HeaderNavbar />
+      <CourseHero />
+      <LiveCourses />
+      <CompletedCourses />
+      <CourseContactSection />
+    </>
+  );
 }
-
-export default CourseList
